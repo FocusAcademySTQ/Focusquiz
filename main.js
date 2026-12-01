@@ -534,6 +534,7 @@ const LEVEL_ENABLED_MODULE_IDS = new Set([
   'eq',
   'func',
   'eng-lect',
+  'combined-operations',
 ]);
 let session = null;
 let timerHandle = null;
@@ -748,6 +749,7 @@ function applyUrlQuizConfig(config) {
   const levelSelect = $('#cfg-level');
   if (levelSelect && Number.isFinite(config.level)) {
     levelSelect.value = String(normalizeModuleLevel(pendingModule, config.level));
+    levelSelect.dispatchEvent(new Event('change'));
   }
 
   if (config.autostart) {
@@ -830,6 +832,7 @@ function openConfig(moduleId){
   const levelWrap = $('#cfg-level-wrap');
   const usesLevels = moduleUsesLevels(pendingModule);
   if (levelSelect) {
+    levelSelect.onchange = null;
     const levels = pendingModule.levels || ['1', '2', '3', '4'];
     levelSelect.replaceChildren(...levels.map((label, index) => new Option(label, index + 1)));
     $('#cfg-level-label').textContent = pendingModule.levels ? 'Curs' : 'Nivell (1–4)';
@@ -1098,7 +1101,7 @@ function openConfig(moduleId){
   if (pendingModule.config && typeof pendingModule.config.render === 'function') {
     const custom = document.createElement('div');
     custom.className = 'card';
-    custom.appendChild(pendingModule.config.render());
+    custom.appendChild(pendingModule.config.render(levelSelect));
     holder.appendChild(custom);
   } else {
     holder.appendChild(box);
@@ -1326,7 +1329,7 @@ function startQuiz(moduleId, cfg, meta = {}){
   };
 
   if (module.generateQuestions) {
-    session.questions = module.generateQuestions(genLevel, count);
+    session.questions = module.generateQuestions(genLevel, count, session.options);
     session.count = session.questions.length;
   } else {
     for(let i=0;i<count;i++) session.questions.push(module.gen(genLevel, session.options));
@@ -1457,7 +1460,7 @@ function startPreviewSession(moduleId, cfg, meta = {}) {
     delete baseOptions.questions;
   }
   if (!questions.length && module.generateQuestions) {
-    questions = module.generateQuestions(level, count);
+    questions = module.generateQuestions(level, count, baseOptions);
   }
   if (!questions.length) {
     for (let i = 0; i < count; i += 1) {
@@ -2069,6 +2072,13 @@ function renderQuestion(){
       $('#answer').removeAttribute('inputmode');
       toggleRightCol(false);
       renderFractionAnswerUI();
+    } else if(q.type === 'combined-operations' && q.options){
+      $('#answer').style.display = 'none';
+      $('#answer').removeAttribute('inputmode');
+      if (keypad) {
+        keypad.innerHTML = createChoiceOptionsHtml(q.options);
+        bindChoiceOptionHandlers(keypad);
+      }
     } else if(session.module === 'func' && q.type.endsWith('-type')){
       quizEl?.classList.add('structured-answer-mode');
       $('#answer').style.display = 'none';
@@ -2726,6 +2736,13 @@ function checkAnswer(){
     } else {
       ok = raw.replace(/\s+/g,'').toLowerCase() === String(q.answer).replace(/\s+/g,'').toLowerCase();
     }
+  }
+
+  if (!ok && q.type === 'combined-operations' && q.meta?.firstStep && session.retryIndex !== session.idx) {
+    session.retryIndex = session.idx;
+    $('#answer').value = '';
+    flashFeedback(`${escapeHTML(q.meta.firstStep)} Torna-ho a provar.`);
+    return;
   }
 
   const isLastQuestion = session.idx + 1 >= session.count;
