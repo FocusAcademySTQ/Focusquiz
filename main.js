@@ -508,7 +508,7 @@ window.addModules = function(mods){
 };
 
 // Si altres scripts han registrat mòduls abans que addModules existís, afegeix-los ara.
-['_PENDING_MATH_MODULES_', '_PENDING_CAT_MODULES_', '_PENDING_ESP_MODULES_', '_PENDING_GEO_MODULES_', '_PENDING_CHEM_MODULES_']
+['_PENDING_MATH_MODULES_', '_PENDING_CAT_MODULES_', '_PENDING_ESP_MODULES_', '_PENDING_ENG_MODULES_', '_PENDING_GEO_MODULES_', '_PENDING_CHEM_MODULES_']
   .forEach((key)=>{
     const pending = window[key];
     if(Array.isArray(pending)){
@@ -533,6 +533,7 @@ const LEVEL_ENABLED_MODULE_IDS = new Set([
   'competencial',
   'eq',
   'func',
+  'eng-lect',
 ]);
 let session = null;
 let timerHandle = null;
@@ -548,6 +549,10 @@ function moduleUsesLevels(module) {
 }
 
 /* ===================== VIEWS ===================== */
+
+function normalizeModuleLevel(module, level) {
+  return clamp(parseInt(level, 10) || DEFAULTS.level, 1, module.levels?.length || 4);
+}
 
 function showView(name){
   ['home','challenges','focusmind','config','quiz','results','about'].forEach(v=> $('#view-'+v).classList.toggle('hidden', v!==name));
@@ -617,19 +622,14 @@ function buildHome(){
   renderSection('Mòduls de matemàtiques','math');
   renderSection('Mòduls de llengua catalana','cat');
   renderSection('Mòduls de llengua castellana','esp');
-  renderSection('Mòduls de ciències','sci');
   renderSection('Mòduls de llengua anglesa','ang');
+  renderSection('Mòduls de ciències','sci');
   renderSection('Mòduls de geografia','geo');
   renderSection('Mòduls de repàs','rep');
 
   // filtre resultats
   const fm = $('#filter-module');
   fm.innerHTML = `<option value="">Tots</option>` + MODULES.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
-
-  // nivells 1..4
-  const sl = $('#cfg-level');
-  sl.innerHTML = Array.from({length:4},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-  sl.value = DEFAULTS.level;
 
   openModuleFromURL();
 }
@@ -734,7 +734,10 @@ function applyUrlQuizConfig(config) {
   pendingPreviewRequested = Boolean(config.preview);
   const countInput = $('#cfg-count');
   if (countInput && Number.isFinite(config.count)) {
-    countInput.value = String(clamp(config.count, 1, 200));
+    const counts = pendingModule.questionCounts;
+    countInput.value = String(counts
+      ? counts.find(count => count >= config.count) ?? counts.at(-1)
+      : clamp(config.count, 1, 200));
   }
 
   const timeInput = $('#cfg-time');
@@ -744,7 +747,7 @@ function applyUrlQuizConfig(config) {
 
   const levelSelect = $('#cfg-level');
   if (levelSelect && Number.isFinite(config.level)) {
-    levelSelect.value = String(clamp(config.level, 1, 4));
+    levelSelect.value = String(normalizeModuleLevel(pendingModule, config.level));
   }
 
   if (config.autostart) {
@@ -820,12 +823,16 @@ function openConfig(moduleId){
   $('#cfg-desc').textContent = pendingModule.desc;
 
   // valors per defecte
-  $('#cfg-count').value = DEFAULTS.count;
+  const counts = pendingModule.questionCounts || [10, 20, 30, 50];
+  $('#cfg-count').replaceChildren(...counts.map(count => new Option(count, count)));
   $('#cfg-time').value = DEFAULTS.time;
   const levelSelect = $('#cfg-level');
   const levelWrap = $('#cfg-level-wrap');
   const usesLevels = moduleUsesLevels(pendingModule);
   if (levelSelect) {
+    const levels = pendingModule.levels || ['1', '2', '3', '4'];
+    levelSelect.replaceChildren(...levels.map((label, index) => new Option(label, index + 1)));
+    $('#cfg-level-label').textContent = pendingModule.levels ? 'Curs' : 'Nivell (1–4)';
     levelSelect.value = String(usesLevels ? DEFAULTS.level : 4);
     levelSelect.disabled = !usesLevels;
     levelSelect.tabIndex = usesLevels ? 0 : -1;
@@ -1107,7 +1114,7 @@ function collectConfigValues(){
   const levelSelect = $('#cfg-level');
   const usesLevels = moduleUsesLevels(pendingModule);
   const rawLevel = parseInt(levelSelect?.value || (usesLevels ? DEFAULTS.level : 4));
-  const level = usesLevels ? clamp(rawLevel, 1, 4) : clamp(rawLevel || 4, 1, 4);
+  const level = usesLevels ? normalizeModuleLevel(pendingModule, rawLevel) : clamp(rawLevel || 4, 1, 4);
   const options = {};
 
   if(pendingModule.id==='arith'){
@@ -1265,8 +1272,8 @@ function startQuiz(moduleId, cfg, meta = {}){
   const time = clamp(parseInt(cfg.time)||0, 0, 180);
   const usesLevels = moduleUsesLevels(module);
   const rawLevel = parseInt(cfg.level);
-  const genLevel = usesLevels ? clamp(rawLevel||1, 1, 4) : clamp(rawLevel||4, 1, 4);
-  const levelLabel = usesLevels ? `Nivell ${genLevel}` : (module?.levelLabel || 'Mode lliure');
+  const genLevel = usesLevels ? normalizeModuleLevel(module, rawLevel) : clamp(rawLevel||4, 1, 4);
+  const levelLabel = usesLevels ? (module.levels?.[genLevel - 1] || `Nivell ${genLevel}`) : (module?.levelLabel || 'Mode lliure');
   const storedLevel = usesLevels ? genLevel : 0;
   const optionsClone = cfg && typeof cfg.options === 'object' ? cloneObject(cfg.options) : {};
   let prebuiltQuestions = null;
@@ -1318,7 +1325,12 @@ function startQuiz(moduleId, cfg, meta = {}){
     studentName: studentName || null,
   };
 
-  for(let i=0;i<count;i++) session.questions.push(module.gen(genLevel, session.options));
+  if (module.generateQuestions) {
+    session.questions = module.generateQuestions(genLevel, count);
+    session.count = session.questions.length;
+  } else {
+    for(let i=0;i<count;i++) session.questions.push(module.gen(genLevel, session.options));
+  }
 
   $('#qModule').textContent = quizTitle;
   $('#qLevel').textContent = session.levelLabel;
@@ -1358,7 +1370,7 @@ function startQuizFromExisting(moduleId, options, questions, meta={}){
     secondsLeft: timeLimit>0 ? timeLimit*60 : 0,
     questions: normalized,
     options: opts,
-    levelLabel: meta.levelLabel || (level>0 ? `Nivell ${level}` : 'Personalitzat'),
+    levelLabel: meta.levelLabel || module.levels?.[level - 1] || (level>0 ? `Nivell ${level}` : 'Personalitzat'),
     assignmentId: meta.assignmentId || null,
     assignmentLabel: meta.label || null,
     assignmentTitle: meta.title || meta.label || module?.name || moduleId,
@@ -1435,7 +1447,7 @@ function startPreviewSession(moduleId, cfg, meta = {}) {
   const time = clamp(parseInt(cfg.time) || 0, 0, 180);
   const usesLevels = moduleUsesLevels(module);
   const rawLevel = parseInt(cfg.level);
-  const level = usesLevels ? clamp(rawLevel || DEFAULTS.level, 1, 4) : clamp(rawLevel || 4, 1, 4);
+  const level = usesLevels ? normalizeModuleLevel(module, rawLevel) : clamp(rawLevel || 4, 1, 4);
   const baseOptions = cfg.options && typeof cfg.options === 'object' ? cloneObject(cfg.options) : {};
   let questions = [];
   if (Array.isArray(baseOptions.questions) && baseOptions.questions.length) {
@@ -1443,6 +1455,9 @@ function startPreviewSession(moduleId, cfg, meta = {}) {
   }
   if (baseOptions.questions) {
     delete baseOptions.questions;
+  }
+  if (!questions.length && module.generateQuestions) {
+    questions = module.generateQuestions(level, count);
   }
   if (!questions.length) {
     for (let i = 0; i < count; i += 1) {
@@ -1987,8 +2002,8 @@ function renderQuestion(){
   };
   toggleRightCol(true);
 
-  if (mod?.category === 'cat' || mod?.category === 'esp') {
-    // 🔹 Català → sense teclat numèric; amaguem la columna si no cal
+  if (mod?.category === 'cat' || mod?.category === 'esp' || mod?.category === 'ang') {
+    // 🔹 Llengües → sense teclat numèric; amaguem la columna si no cal
     quizEl.classList.remove('sci-mode');
     $('#answer').type = 'text';
     $('#answer').removeAttribute('inputmode');
@@ -1999,6 +2014,7 @@ function renderQuestion(){
       $('#answer').style.display = 'none';
       if (keypad) {
         keypad.innerHTML = createChoiceOptionsHtml(q.options);
+        if (mod.category === 'ang') keypad.firstElementChild.lang = 'en';
         bindChoiceOptionHandlers(keypad);
       }
       toggleRightCol(true);
@@ -2916,7 +2932,7 @@ function redoWrongs(){
   const meta = {
     label: "Repàs d'errors",
     level: session.level,
-    levelLabel: session.level > 0 ? `Nivell ${session.level}` : 'Repàs personalitzat'
+    levelLabel: session.level > 0 ? session.levelLabel : 'Repàs personalitzat'
   };
   startQuizFromExisting(session.module, session.options, qs, meta);
 }
