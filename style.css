@@ -2925,3 +2925,97 @@ body.landing-body {
 @media (prefers-reduced-motion: reduce) {
   .landing-body * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Llegir un punt al pla cartesià */
+.coord-read-plot,
+.coord-read-mode {
+  --coord-x: #1958ad;
+  --coord-y: #0c7467;
+}
+.coord-read-plot {
+  box-sizing: border-box;
+  display: block;
+  width: min(100%, 500px);
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid #d5e0f0;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #f8fbff, #edf4fe);
+  color: #23395d;
+  font-family: system-ui, sans-serif;
+}
+.coord-plot-paper { fill: #fff; stroke: #8ca2c0; }
+.coord-plot-grid path, .coord-plot-axes path { fill: none; }
+.coord-plot-grid .coord-grid-minor { stroke: #e0e8f4; }
+.coord-plot-grid .coord-grid-major { stroke: #bdcce1; }
+.coord-plot-x { color: var(--coord-x); }
+.coord-plot-y { color: var(--coord-y); }
+.coord-plot-grid :is(.coord-plot-x, .coord-plot-y) { stroke: currentColor; }
+.coord-plot-axes path { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.coord-plot-number, .coord-plot-axis {
+  fill: currentColor;
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.coord-plot-axis { font-size: 18px; font-weight: 850; }
+.coord-plot-origin { fill: #23395d; }
+.coord-plot-halo { fill: #7c3aed; opacity: .18; }
+.coord-plot-point { fill: #6d28d9; stroke: #fff; stroke-width: 2; }
+.coord-plot-tag { fill: #5321a0; }
+.coord-plot-name { fill: #fff; font-size: 14px; font-weight: 850; text-anchor: middle; dominant-baseline: middle; }
+
+.coord-read-mode .q {
+  grid-template-columns: minmax(0, 500px) minmax(0, 310px);
+  justify-content: center;
+  align-items: start;
+  gap: 12px clamp(16px, 3vw, 36px);
+}
+.coord-read-mode :is(#qMeta, #qText) { grid-column: 1 / -1; }
+.coord-read-mode #qText { font-size: clamp(1.3rem, 3vw, 2.15rem); letter-spacing: -.025em; }
+.coord-read-mode #qMedia { grid-row: span 2; }
+.coord-read-mode #qMedia .fade-in { animation: none; }
+.coord-read-mode .answer-row { align-items: stretch; }
+.coord-read-mode .answer-row button { min-height: 46px; }
+.coord-read-answer {
+  width: 100%;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid #d5e0f0;
+  border-radius: 18px;
+  background: #f7faff;
+}
+.coord-read-title { margin: 0 0 12px; color: #223555; font-weight: 850; }
+.coord-read-pair { display: flex; align-items: end; gap: 5px; }
+.coord-read-pair label { display: grid; flex: 1 1 0; min-width: 0; gap: 5px; }
+.coord-field-x { --field-color: var(--coord-x); --field-background: #eaf3ff; }
+.coord-field-y { --field-color: var(--coord-y); --field-background: #e5f7f2; }
+.coord-read-pair label > span {
+  color: var(--field-color);
+  font-size: clamp(.72rem, 1.4vw, .85rem);
+  font-weight: 700;
+}
+.coord-read-pair label b { padding-right: 2px; font-size: 1rem; }
+.coord-read-pair input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--field-color);
+  border-radius: 12px;
+  background: var(--field-background);
+  color: var(--field-color);
+  text-align: center;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.coord-read-pair input::placeholder { color: var(--field-color); }
+.coord-read-pair input:focus-visible { outline: 2px solid var(--field-color); outline-offset: 3px; }
+.coord-read-token { align-self: end; margin-bottom: 10px; color: #33486b; font-size: 1.2rem; }
+.coord-read-tip { margin: 14px 0 0; color: #3e5376; font-size: .88rem; line-height: 1.45; }
+
+@media (max-width: 700px) {
+  .coord-read-mode .q { grid-template-columns: minmax(0, 500px); }
+  .coord-read-mode #qMedia { grid-row: auto; }
+  .coord-read-mode .answer-row button { flex: 1 1 110px; width: auto; }
+}
