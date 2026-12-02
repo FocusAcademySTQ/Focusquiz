@@ -334,85 +334,50 @@ function randomPointInQuadrant(quadrant, range){
   return { x: sx * absX, y: sy * absY };
 }
 
-function planeSVG(points, range){
-  const axisRange = Math.max(range, 4);
+function coordReadPlane({ x, y, label }, range){
   const size = 420;
-  const pad = 72;
+  const edge = 43;
+  const end = size - edge;
   const center = size / 2;
-  const step = (size - pad * 2) / (axisRange * 2 || 1);
-  const toX = (x)=> center + x * step;
-  const toY = (y)=> center - y * step;
+  const step = (end - edge) / (range * 2);
+  const px = center + x * step;
+  const py = center - y * step;
+  const labelX = px + (x > 0 ? -23 : 23);
+  const labelY = py + (y < 0 || y === range ? 19 : -19);
 
-  let grid = '';
-  for(let i=-axisRange; i<=axisRange; i++){
-    if(i===0) continue;
-    const pos = center + i * step;
-    const dist = Math.abs(i);
-    const parity = (Math.abs(i) % 2 === 0) ? ' even' : ' odd';
-    const cls = dist===axisRange ? 'line-grid boundary' : `line-grid${parity}`;
-    grid += `<line x1="${pad}" y1="${pos}" x2="${size-pad}" y2="${pos}" class="${cls}"/>`;
-    grid += `<line x1="${pos}" y1="${pad}" x2="${pos}" y2="${size-pad}" class="${cls}"/>`;
+  let grid = '', labels = '';
+  for(let i = -range; i <= range; i++){
+    const horizontal = center + i * step;
+    const vertical = center - i * step;
+    if(i !== 0){
+      const gridClass = i % 2 === 0 ? 'coord-grid-major' : 'coord-grid-minor';
+      grid += `<path class="${gridClass}" d="M${horizontal} ${edge}V${end} M${edge} ${vertical}H${end}"/>`;
+      grid += `<path class="coord-plot-x" d="M${horizontal} ${center - 3}v6"/>
+        <path class="coord-plot-y" d="M${center - 3} ${vertical}h6"/>`;
+    }
+    if(range <= 7 || i % 2 === 0){
+      const value = i < 0 ? `−${-i}` : i;
+      labels += `<text class="coord-plot-x coord-plot-number" x="${horizontal}" y="${end + 22}">${value}</text>
+        <text class="coord-plot-y coord-plot-number" x="${edge - 19}" y="${vertical + 4}">${value}</text>`;
+    }
   }
-
-  const ticks = [];
-  const tickMarks = [];
-  for(let i=-axisRange; i<=axisRange; i++){
-    if(i===0) continue;
-    const x = toX(i), y = toY(i);
-    ticks.push(`<text x="${x}" y="${size - pad + 32}" class="axis-label axis-label-x" text-anchor="middle">${i}</text>`);
-    ticks.push(`<text x="${pad - 32}" y="${y}" class="axis-label axis-label-y" text-anchor="end">${i}</text>`);
-    tickMarks.push(`<line x1="${x}" y1="${center - 12}" x2="${x}" y2="${center + 12}" class="axis-tick axis-tick-x"/>`);
-    tickMarks.push(`<line x1="${center - 12}" y1="${y}" x2="${center + 12}" y2="${y}" class="axis-tick axis-tick-y"/>`);
-  }
-
-  const pointSvg = points.map((pt, idx)=>{
-    const px = toX(pt.x);
-    const py = toY(pt.y);
-    const label = pt.label || String.fromCharCode(65 + idx);
-    const labelDx = pt.x >= 0 ? 14 : -14;
-    const anchor = pt.x >= 0 ? 'start' : 'end';
-    return `
-      <g class="point">
-        <circle cx="${px}" cy="${py}" r="6" />
-        <text x="${px + labelDx}" y="${py - 10}" text-anchor="${anchor}" class="point-label">${label}</text>
-      </g>`;
-  }).join('');
 
   return `
-    <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Pla de coordenades" class="coord-plane">
-      <style>
-        .coord-plane{max-width:420px;display:block;margin:0 auto;background:#f8fafc;border-radius:22px;padding:16px;font-family:'Inter',system-ui,sans-serif}
-        .coord-plane .line-grid{stroke:#d8e1ef;stroke-width:1}
-        .coord-plane .line-grid.odd{stroke:#cdd7e7}
-        .coord-plane .line-grid.even{stroke:#b9c6da}
-        .coord-plane .line-grid.boundary{stroke:#7a8cab;stroke-width:1.4}
-        .coord-plane .axis-tick{stroke:#0f172a;stroke-width:1.5}
-        .coord-plane .axis-line{stroke:#0f172a;stroke-width:2.3}
-        .coord-plane .axis-label{fill:#1f2937;font-size:14px;font-weight:600;paint-order:stroke;stroke:#ffffff;stroke-width:2.6px;stroke-linejoin:round;letter-spacing:0.3px}
-        .coord-plane .axis-label-x{dominant-baseline:hanging}
-        .coord-plane .axis-label-y{dominant-baseline:middle}
-        .coord-plane .axis-name{fill:#0f172a;font-size:17px;font-weight:600;paint-order:stroke;stroke:#ffffff;stroke-width:2.6px;letter-spacing:0.4px;dominant-baseline:middle}
-        .coord-plane .point circle{fill:url(#gradPoint);stroke:#1e293b;stroke-width:1.4}
-        .coord-plane .point-label{fill:#0f172a;font-size:14px;font-weight:600;paint-order:stroke;stroke:#ffffff;stroke-width:2.4px;stroke-linejoin:round}
-      </style>
-      <defs>
-        <radialGradient id="gradPoint" cx="35%" cy="35%" r="75%">
-          <stop offset="0" stop-color="#bae6fd"/>
-          <stop offset="1" stop-color="#60a5fa"/>
-        </radialGradient>
-        <marker id="arrow-x" orient="auto" markerWidth="10" markerHeight="10" refX="8" refY="5"><path d="M0,0 L10,5 L0,10 Z" fill="#0f172a"/></marker>
-        <marker id="arrow-y" orient="auto" markerWidth="10" markerHeight="10" refX="8" refY="5"><path d="M0,0 L10,5 L0,10 Z" fill="#0f172a"/></marker>
-      </defs>
-      <rect x="4" y="4" width="${size-8}" height="${size-8}" rx="16" ry="16" fill="#ffffff" stroke="#e2e8f0"/>
-      ${grid}
-      <line x1="${pad}" y1="${center}" x2="${size-pad}" y2="${center}" class="axis-line" marker-end="url(#arrow-x)"/>
-      <line x1="${center}" y1="${size-pad}" x2="${center}" y2="${pad}" class="axis-line" marker-end="url(#arrow-y)"/>
-      ${ticks.join('')}
-      ${tickMarks.join('')}
-      <text x="${size - pad + 38}" y="${center - 4}" class="axis-name">x</text>
-      <text x="${center + 8}" y="${pad - 40}" class="axis-name">y</text>
-      <circle cx="${center}" cy="${center}" r="3" fill="#0f172a"/>
-      ${pointSvg}
+    <svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Pla de coordenades amb el punt ${label}" class="coord-read-plot">
+      <rect class="coord-plot-paper" x="${edge}" y="${edge}" width="${end - edge}" height="${end - edge}"/>
+      <g class="coord-plot-grid">${grid}</g>
+      <g class="coord-plot-axes">
+        <path class="coord-plot-x" d="M${edge} ${center}H${end + 14}m-7 -5l7 5 -7 5"/>
+        <path class="coord-plot-y" d="M${center} ${end}V${edge - 14}m-5 7l5 -7 5 7"/>
+      </g>
+      ${labels}
+      <text class="coord-plot-x coord-plot-axis" x="${end + 21}" y="${center - 12}">x</text>
+      <text class="coord-plot-y coord-plot-axis" x="${center + 16}" y="${edge - 21}">y</text>
+      <circle class="coord-plot-origin" cx="${center}" cy="${center}" r="3"/>
+      <circle class="coord-plot-halo" cx="${px}" cy="${py}" r="13"/>
+      <circle class="coord-plot-point" cx="${px}" cy="${py}" r="6.5"/>
+      <rect class="coord-plot-tag" x="${labelX - 11}" y="${labelY - 12}" width="22" height="24" rx="8"/>
+      <text class="coord-plot-name" x="${labelX}" y="${labelY + 1}">${label}</text>
     </svg>`;
 }
 
@@ -421,10 +386,10 @@ function genCoordRead(level){
   const quadrant = choice(QUADRANTS);
   const point = randomPointInQuadrant(quadrant, range);
   const label = choice(['P','Q','R','S','T']);
-  const html = planeSVG([{ x: point.x, y: point.y, label }], range);
+  const html = coordReadPlane({ ...point, label }, range);
   return {
     type:'coord-read',
-    text:`Observa el pla i completa les coordenades del punt ${label}.`,
+    text:`Quines són les coordenades del punt ${label}?`,
     html,
     answer:`(${point.x},${point.y})`
   };

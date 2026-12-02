@@ -1344,11 +1344,7 @@ function startQuiz(moduleId, cfg, meta = {}){
   renderQuestion();
   stopTimer();
   if(time>0) startTimer(); else $('#timer').textContent='Sense límit';
-  if(moduleId === 'coord'){
-    setTimeout(()=> document.getElementById('coordInputX')?.focus(), 0);
-  } else {
-    $('#answer').focus();
-  }
+  if(moduleId !== 'coord') $('#answer').focus();
 }
 
 // Nova: començar amb preguntes existents (repàs d'errors)
@@ -1401,11 +1397,7 @@ function startQuizFromExisting(moduleId, options, questions, meta={}){
   } else {
     $('#timer').textContent='Sense límit';
   }
-  if(moduleId === 'coord'){
-    setTimeout(()=> document.getElementById('coordInputX')?.focus(), 0);
-  } else {
-    $('#answer').focus();
-  }
+  if(moduleId !== 'coord') $('#answer').focus();
 }
 
 function cloneObject(value) {
@@ -1858,7 +1850,7 @@ function renderFunctionInterceptUI(q){
   setTimeout(() => wrap.querySelector('input')?.focus(), 0);
 }
 
-function renderCoordAnswerUI(){
+function renderCoordAnswerUI(readPoint = false){
   removeCoordAnswerUI();
   removeCoordQuadrantUI();
   const answerRow = document.querySelector('.answer-row');
@@ -1867,8 +1859,24 @@ function renderCoordAnswerUI(){
 
   const wrap = document.createElement('div');
   wrap.id = 'coordAnswerWrap';
-  wrap.className = 'coord-answer';
-  wrap.innerHTML = `
+  wrap.className = readPoint ? 'coord-read-answer' : 'coord-answer';
+  wrap.innerHTML = readPoint ? `
+    <p class="coord-read-title">Escriu les coordenades</p>
+    <div class="coord-read-pair" role="group" aria-label="Coordenades del punt">
+      <span class="coord-read-token" aria-hidden="true">(</span>
+      <label class="coord-field-x" for="coordInputX">
+        <span><b>x</b> Horitzontal</span>
+        <input id="coordInputX" class="coord-number" type="text" autocomplete="off" placeholder="x" aria-label="Coordenada X, horitzontal" />
+      </label>
+      <span class="coord-read-token" aria-hidden="true">,</span>
+      <label class="coord-field-y" for="coordInputY">
+        <span><b>y</b> Vertical</span>
+        <input id="coordInputY" class="coord-number" type="text" autocomplete="off" placeholder="y" aria-label="Coordenada Y, vertical" />
+      </label>
+      <span class="coord-read-token" aria-hidden="true">)</span>
+    </div>
+    <p class="coord-read-tip">Des de l’origen <strong>(0, 0)</strong>, llegeix primer el desplaçament horitzontal i després el vertical.</p>
+  ` : `
     <span class="coord-token">(</span>
     <input id="coordInputX" class="coord-number" inputmode="decimal" autocomplete="off" aria-label="Coordenada X" placeholder="x" />
     <span class="coord-token">,</span>
@@ -1876,7 +1884,9 @@ function renderCoordAnswerUI(){
     <span class="coord-token">)</span>
   `;
   answerRow.insertBefore(wrap, answerInput);
-  setTimeout(()=> document.getElementById('coordInputX')?.focus(), 0);
+  if (!readPoint || !window.matchMedia('(pointer: coarse)').matches) {
+    wrap.querySelector('input').focus({ preventScroll: readPoint });
+  }
 }
 
 function renderCoordQuadrantUI(){
@@ -1991,6 +2001,7 @@ function renderQuestion(){
   const mod = MODULES.find(m => m.id === session.module);
   const quizEl = document.querySelector('.quiz');
   quizEl?.classList.remove('coord-mode', 'structured-answer-mode');
+  quizEl?.classList.toggle('coord-read-mode', q.type === 'coord-read');
   removeCoordAnswerUI();
   removeCoordQuadrantUI();
   removeStructuredAnswerUI();
@@ -2099,7 +2110,7 @@ function renderQuestion(){
       if(q.type === 'coord-quadrant'){
         renderCoordQuadrantUI();
       } else {
-        renderCoordAnswerUI();
+        renderCoordAnswerUI(q.type === 'coord-read');
       }
     } else if (session.module === 'stats' && q.type === 'stats-cat') {
       $('#answer').style.display = 'block';
