@@ -1,0 +1,122 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FocusQuiz · Selectivitat</title>
+<link rel="stylesheet" href="focus.css">
+<header><a href="#cataleg" class="landing-brand"><span class="brand-mark">FQ</span><span class="brand-label">FocusQuiz</span></a><button class="toggle" aria-expanded="false" onclick="toggleNav()">Menú ☰</button>
+<nav><small>Espai d’estudi</small>
+<button id="catalog" onclick="location.hash='cataleg';window.scrollTo(0,0)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z M8 4v16 M11 9h6m-6 5h6"/></svg>Assignatures</button>
+<button id="examNav" onclick="location.hash='examens-socials'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4"/></svg>Exàmens oficials</button><button onclick="progress()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m7 10V4m7 15v-7"/></svg>El meu progrés</button>
+<button onclick="simulate()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a8 8 0 1 1-0.1 0M12 2v3m-2-3h4m-2 7v4l3 2"/></svg>Simulacre</button>
+<button onclick="calc()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20H5z M8 6h8v3H8z M9 13h.2m5.8 0h.2M9 17h.2m5.8 0h.2"/></svg>Calculadora</button>
+<small>El meu espai</small><button onclick="startProfile()"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 1 1-.1 0M4 21a8 8 0 0 1 16 0Z"/></svg><span id="profileBtn">Configura el perfil</span></button><div id="shortcuts"></div>
+<div class="edition">FOCUS ACADEMY<br>CURS 2026 — 27</div></nav></header>
+<main><article id="library" hidden></article><article id="detail" hidden></article><div id="home"><section><div><small>Selectivitat · Catalunya 2027</small><h1>Assignatures</h1><p>35 matèries · 185 blocs de repàs</p></div><a id="resume" hidden></a></section>
+<div class="tools"><label class="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="search" type="search" placeholder="Cerca matèries o temes" aria-label="Cerca una assignatura, autor o tema"></label><button id="order" onclick="alpha=!alpha;render()">Ordena A–Z ↓</button></div>
+<div class="row" id="filters"></div><div id="notice"></div><div id="grid"></div></div><footer>FocusQuiz　·　Guia de treball · El simulacre és només una mostra. El progrés es desa en aquest navegador.</footer></main>
+<dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="modal.close()" aria-label="Tanca">×</button></div><div id="panel"></div></dialog>
+<script src="fonts.js"></script><script src="temari.js"></script><script src="exams.js"></script><script src="algebra.js"></script><script>
+let alpha=false;
+
+function toggleNav(on=!document.body.classList.contains('open')){document.body.classList.toggle('open',on);document.querySelector('.toggle').setAttribute('aria-expanded',on)}
+document.querySelector('nav').addEventListener('click',()=>toggleNav(false))
+window.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)})
+const demo=[
+['Matemàtiques','Derivades','∑',2,'Quina és la derivada de 3x² + 2?','6x','3x','6x + 2','La derivada de la constant és zero i la de 3x² és 6x.'],
+['Biologia','Genètica','Aa',2,'En un encreuament Aa × Aa, quina probabilitat hi ha d’obtenir aa?','25 %','50 %','75 %','Les quatre combinacions equiprobables són AA, Aa, aA i aa.'],
+['Història','Segona República','H',1,'En quin any es va proclamar la Segona República espanyola?','1931','1936','1923','Es va proclamar el 14 d’abril de 1931.'],
+['Llengua catalana','Pronoms febles','L·l',1,'Substitueix «de música» a «Parlem de música».','En parlem.','Hi parlem.','La parlem.','El complement introduït per «de» se substitueix per «en».'],
+['Història de la filosofia','Descartes','φ',1,'Quina certesa resisteix el dubte metòdic de Descartes?','L’existència del jo que pensa','La fiabilitat dels sentits','L’existència del món exterior','El fet de dubtar ja implica pensar i existir.'],
+['Física','Dinàmica','F',2,'Una força resultant de 12 N actua sobre 3 kg. Quina acceleració produeix?','4 m/s²','36 m/s²','9 m/s²','Segons la segona llei de Newton, a = F/m.'],
+['Geografia','Demografia','G',3,'Amb 950 naixements i 800 defuncions, quin és el saldo natural?','150','1.750','−150','El saldo natural és la diferència entre naixements i defuncions.'],
+['Història de l’art','Arquitectura','π',4,'Quin element és característic del gòtic?','L’arc apuntat','La volta de canó com a coberta predominant','L’ordre dòric','L’arc apuntat és característic de moltes catedrals gòtiques.'],
+['Empresa','Rendibilitat','%',3,'Amb uns costos fixos de 600 € i un marge unitari de 5 €, quin és el punt mort?','120 unitats','3.000 unitats','605 unitats','Cal dividir els costos fixos pel marge unitari.']];
+const data=rows.map(r=>[r.name,'',r.s,r.g]);const groups=['Totes','Comunes','Ciències i tecnologia','Humanitats i socials','Arts','Idiomes','General'],colors=['#e9eaff;color:#454bd7','#d6f5ea;color:#15765e','#ffefd7;color:#a55216','#ffe3e8;color:#b62d59','#efe3ff;color:#8244bd','#def0ff;color:#1868a3'];let group=0,stats=JSON.parse(localStorage.pauDemo||'{}');
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let profile=JSON.parse(localStorage.getItem('fqProfile')||'null'),draft;
+const paths=['Científic i tecnològic','Humanístic i social','Arts','General','Altres itineraris'],courses=['1r de Batxillerat','2n de Batxillerat','Ja he acabat el Batxillerat'];
+function startProfile(){
+ panel.oninput=null;
+ draft=profile?{...profile,subjects:[...profile.subjects]}:{subjects:[]};
+ step(0)
+}
+function step(n){
+ const opts=n===0?paths:courses,key=n===0?'path':'course';
+ show(['Quin batxillerat fas?','En quin curs estàs?','Quines assignatures vols practicar?'][n],
+ '<small>EL TEU PERFIL · '+(n+1)+' DE 3</small><p>'+(n===0?'Personalitza la portada sense registrar-te. El perfil es desa només en aquest navegador.':n===1?'Tria la teva situació actual.':'Hem fet una selecció inicial. Pots canviar-la i triar una o més matèries del catàleg.')+'</p>'+
+ (n<2?opts.map((x,i)=>'<button data-idx="'+i+'" class="'+(draft[key]===i?'active':'')+'">'+x+'</button>').join(''):
+ data.map(([name],i)=>'<label class="pick"><input type="checkbox" value="'+i+'" '+(draft.subjects.includes(i)?'checked':'')+'>'+name+'</label>').join('')+'<button id="saveProfile" class="active">Desa el perfil →</button>')+
+ (n?'<button class="back" onclick="step('+(n-1)+')">← Enrere</button>':''));
+ panel.querySelectorAll('[data-idx]').forEach(btn=>btn.onclick=()=>{
+ const i=+btn.dataset.idx;
+ if(!n&&draft.path!==i)draft.subjects=data.flatMap((d,j)=>d[3]===1||d[3]===[2,3,4,6,0][i]?[j]:[]);
+ draft[key]=i;step(n+1)
+ });
+ if(n===2){
+ const save=panel.querySelector('#saveProfile');
+ const sync=()=>{draft.subjects=[...panel.querySelectorAll(':checked')].map(e=>+e.value);save.disabled=!draft.subjects.length};
+ panel.onchange=sync;sync();
+ save.onclick=()=>{profile=draft;localStorage.setItem('fqProfile',JSON.stringify(profile));modal.close();applyProfile();render();location.hash="cataleg"}
+ }
+}
+function applyProfile(){
+ if(!profile)return;
+ profileBtn.textContent='Edita el perfil';
+ shortcuts.innerHTML='<small>Les meves matèries</small>'+profile.subjects.map(i=>'<a style="'+accent(rows[i])+'" href="#materia-'+rows[i].id+'">'+rows[i].name+'</a>').join('');
+ document.querySelector('#home section p').textContent=courses[profile.course]+' · '+paths[profile.path];
+ search.value='';group=groups.length
+}
+const accents=['365bd4','08815c','bc5b20','a83661','7345b9','007998','267568','a34530','4054a0','1c798d','8651af','81612a','198057','3758a4','0f6c91','a84739','ae3f6b','846024','4454ad','10816e','904670','ae5436','6649a1','25689f','956021','7155a9','b3415e','167675','9e4b24','3c65bb','94528b','945831','5c49bd','ad4658','197971'];
+function accent(r){return '--accent:#'+accents[rows.indexOf(r)]}
+applyProfile();
+const checked=new Set(JSON.parse(localStorage.fqTopics||'[]'));
+const count=r=>r.blocks.filter((b,j)=>checked.has(r.id+'-'+j)).length;
+const aliases={29:'economia empresa',42:'grec',43:'llatí',45:'mates socials',44:'mates científic',40:'castellà',41:'català'};
+function render(){
+ filters.innerHTML=(profile?[...groups,'Les meves']:groups).map((x,i)=>'<button class="'+(group===i?'active':'')+'" onclick="group='+i+';render()">'+x+'</button>').join('');
+ const q=clean(search.value.trim());
+ const items=rows.filter(r=>(!group||r.g===group||(group===groups.length&&profile.subjects.includes(rows.indexOf(r))))&&clean(r.name+' '+(aliases[r.id]||'')+' '+r.blocks.flat(2).join(' ')).includes(q));
+ if(alpha)items.sort((a,b)=>a.name.localeCompare(b.name,'ca'));
+ order.textContent=alpha?'Ordre inicial ↺':'Ordena A–Z ↓';
+ const recent=JSON.parse(localStorage.fqRecent||'{}'),last=rows.find(x=>x.id===recent.id);
+ resume.hidden=!last;
+ if(last){resume.href='#materia-'+last.id;resume.style.cssText=accent(last);resume.innerHTML='<small>Continua estudiant</small><b>'+last.name+' →</b><span>'+last.blocks[recent.block][0]+'</span>';resume.onclick=()=>{search.value=''}}
+ notice.textContent=items.length===1?'1 assignatura':items.length+' assignatures';
+ grid.innerHTML=items.map(r=>{
+ const m=q&&r.blocks.find(b=>clean(b.flat().join(' ')).includes(q));
+ return '<a class="entry" style="'+accent(r)+'" href="#materia-'+r.id+'"><div class="top"><i>'+r.s+'</i><span>'+groups[r.g]+'</span><b>→</b></div><h3>'+r.name+'</h3>'+(m?'<sub>'+m[0]+'</sub>':'')+'<div class="num"><progress max="'+r.blocks.length+'" value="'+count(r)+'"></progress>'+count(r)+' / '+r.blocks.length+' blocs</div></a>' 
+ }).join('')||'<p>Cap coincidència. Canvia el filtre o la cerca.</p>'
+}
+let lastScroll=0;
+initLibrary()
+function route(){
+ if(/^#algebra(-practica|-sessio)?$/.test(location.hash)){toggleNav(false);home.hidden=library.hidden=true;detail.hidden=false;detail.style.cssText=accent(macs);catalog.classList.remove("chosen");examNav.classList.remove("chosen");algebra();window.scrollTo(0,0);return}
+ const isLib=location.hash==='#examens-socials'
+ library.hidden=!isLib;examNav.classList.toggle('chosen',isLib)
+ if(isLib){toggleNav(false);catalog.classList.remove('chosen');shortcuts.querySelectorAll('a').forEach(a=>a.classList.remove('chosen'));home.hidden=detail.hidden=true;paintExams();window.scrollTo(0,0);return}
+ const r=rows.find(x=>location.hash==='#materia-'+x.id);
+ toggleNav(false);catalog.classList.toggle('chosen',!r);
+ shortcuts.querySelectorAll('a').forEach(a=>a.classList.toggle('chosen',a.hash===location.hash));
+ if(!r){home.hidden=false;detail.hidden=true;render();window.scrollTo(0,lastScroll);return}
+ if(!home.hidden)lastScroll=window.scrollY;
+ home.hidden=true;detail.hidden=false;detail.style.cssText=accent(r);
+ const has27=r.docs.some(d=>d[0].includes('2027')),older=r.docs.some(d=>/202[56]$/.test(d[0]))||r.id==='34';
+ const status=has27?'Documentació específica del 2027':older?'Referència anterior · pendent de confirmar per al 2027':'Fitxa general · pendent de confirmar per al 2027';
+ const msg=has27?'La data es refereix als documents enllaçats.':r.id==='34'?'La selecció d’autors i fragments de la fitxa correspon al 2026.':older?'El material complementari correspon a una convocatòria anterior.':'La fitxa consultada no identifica un temari complet específic del 2027.';
+ const link=(name,url)=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>';
+ detail.innerHTML='<div class="row"><button onclick="location.hash=&quot;cataleg&quot;">← Assignatures</button><small>'+groups[r.g].toUpperCase()+'</small></div><h1>'+r.name+'</h1><p id="done"></p><progress id="meter" max="'+r.blocks.length+'"></progress><aside><b>'+status+'</b><br>'+msg+' Els blocs són una síntesi de treball. La fitxa oficial i les seves actualitzacions determinen l’abast de la prova.<br>'+link('Canal Universitats',r.url)+r.docs.map(d=>link(...d)).join('')+'</aside><div class="row"><h2>Temari</h2><button id="allBlocks">Desplega-ho tot</button></div>'+r.blocks.map(([t,l],j)=>'<details '+((search.value.trim()?clean([t,...l].join(' ')).includes(clean(search.value.trim())):j===0)?'open':'')+'><summary><span>'+String(j+1).padStart(2,'0')+'</span>'+t+'</summary><ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul><label><input type="checkbox" '+(checked.has(r.id+'-'+j)?'checked':'')+'>Bloc revisat</label></details>').join('');
+ if(r.id==='45')detail.querySelector('h1').insertAdjacentHTML('afterend','<a class="openExams" href="#examens-socials">Exàmens oficials i correccions · 2024–2026 →</a>')
+ if(r.id==="45")detail.querySelector("details ul").insertAdjacentHTML("afterend",'<a class="openExams" href="#algebra">Àlgebra aplicada · Teoria i exercicis →</a>')
+ function update(){done.textContent=count(r)+' de '+r.blocks.length+' blocs revisats';meter.value=count(r)}
+ update();detail.querySelectorAll('input').forEach((el,j)=>el.onchange=()=>{checked[el.checked?'add':'delete'](r.id+'-'+j);localStorage.fqTopics=JSON.stringify([...checked]);update()});
+ const ds=[...detail.querySelectorAll('details')];function label(){allBlocks.textContent=ds.every(el=>el.open)?'Plega-ho tot':'Desplega-ho tot'}
+ const previous=JSON.parse(localStorage.fqRecent||'{}');
+ const idx=search.value.trim()?Math.max(0,ds.findIndex(el=>el.open)):previous.id===r.id&&ds[previous.block]?previous.block:0;
+ if(!search.value.trim())ds.forEach((el,j)=>el.open=j===idx);
+ const remember=j=>localStorage.fqRecent=JSON.stringify({id:r.id,block:j});remember(idx);
+ ds.forEach((el,j)=>{el.ontoggle=label;el.querySelector('summary').onclick=()=>{if(!el.open)remember(j)}});allBlocks.onclick=()=>{let on=!ds.every(el=>el.open);ds.forEach(el=>el.open=on);label()};label();window.scrollTo(0,0);if(idx>0&&previous.id===r.id)ds[idx].querySelector('summary').scrollIntoView({block:'center'})
+}
+window.onhashchange=route;search.oninput=render;route();
+function show(t,h){panel.onchange=null;panel.oninput=null;heading.textContent=t;panel.innerHTML=h;if(!modal.open)modal.showModal()}
+function simulate(){show('Simulacre breu','<p>Tres preguntes de matèries diferents. És una demostració del funcionament, sense format oficial PAU.</p><button class="active" onclick="quiz(demo.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3))">Comença →</button>')}
+function quiz(ids,k=0,score=0){let i=ids[k],d=demo[i];show(d[0],'<small> '+(k+1)+' / '+ids.length+'</small><p>'+d[4]+'</p>');d.slice(5,8).sort(()=>Math.random()-.5).forEach(x=>{let b=document.createElement('button');b.textContent=x;panel.append(b);b.onclick=()=>{let ok=x===d[5];score+=+ok;stats[i]=ok;localStorage.pauDemo=JSON.stringify(stats);show(ok?'Correcte':'Revisa la resposta','<p><b>'+d[5]+'</b></p><p>'+d[8]+'</p><output>Encerts acumulats · '+score+' de '+ids.length+'</output><button class="active" id="nextQ">'+(k+1<ids.length?'Següent →':'Acaba')+'</button>');nextQ.onclick=()=>k+1<ids.length?quiz(ids,k+1,score):modal.close()}})}
+function progress(){let keys=Object.keys(stats),bad=keys.filter(i=>!stats[i]);show('El meu progrés','<p>'+checked.size+(checked.size===1?' bloc revisat':' blocs revisats')+'</p>'+rows.filter(count).map(r=>'<button onclick="modal.close();location.hash=\'materia-'+r.id+'\'">'+r.name+' · '+count(r)+'/'+r.blocks.length+'</button>').join('')+'<p>Simulacre de mostra</p><output>'+keys.length+' de 9 practicades · '+bad.length+' per repassar</output>'+keys.map(i=>'<p>'+demo[i][1]+' · '+(stats[i]?'Correcta':'Per repassar')+'</p>').join('')+(bad.length?'<button id="review">Repassa els errors</button>':''));if(bad.length)review.onclick=()=>quiz(bad)}
+function calc(){show('Calculadora de notes','<p>Simulació orientativa. Introdueix les dues millors ponderacions del grau.</p>'+['Batxillerat','Fase d’accés','Matèria 1','Matèria 2'].map((s,i)=>'<label><span>'+s+'</span><input type="number" step=".01" min="0" max="10" value="'+[8,7,9,8][i]+'">'+(i>1?'<select aria-label="Ponderació '+i+'"><option value=".2">× 0,2</option><option value=".1">× 0,1</option><option value="0">× 0</option></select>':'')+'</label>').join('')+'<output id="result"></output>');panel.oninput=()=>{let arr=[...panel.querySelectorAll('input')], [a,b,c,d]=arr.map(x=>+x.value),[e,f]=panel.querySelectorAll('select'),n=.6*a+.4*b,fmt=x=>x.toFixed(3).replace('.',',');result.textContent=arr.some(x=>!x.value||!x.validity.valid)?'Introdueix notes de 0 a 10.':a<5||b<4||n<5?'No s’arriba als mínims d’accés.':'Accés '+fmt(n)+' / 10 · Admissió '+fmt(n+(c>=5?c*e.value:0)+(d>=5?d*f.value:0))+' / 14'};panel.oninput()}
+</script></html>

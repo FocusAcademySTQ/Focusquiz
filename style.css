@@ -3019,3 +3019,7 @@ body.landing-body {
   .coord-read-mode #qMedia { grid-row: auto; }
   .coord-read-mode .answer-row button { flex: 1 1 110px; width: auto; }
 }
+
+@media (min-width: 900.01px) {
+  .hero-cta .selectivitat-mobile { display: none; }
+}
