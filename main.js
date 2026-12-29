@@ -598,6 +598,7 @@ function buildHome(){
     const mods = MODULES.filter(m=>m.category===cat);
     if(!mods.length) return;
     const section = document.createElement('div');
+    section.id = `modules-${cat}`;
     section.innerHTML = `<div class="section-title">${title}</div>`;
     const subgrid = document.createElement('div');
     subgrid.className = 'grid'
@@ -3985,6 +3986,9 @@ function init(){
 
   buildHome();
   showView('home');
+  if (location.hash.startsWith('#modules-')) {
+    requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+  }
   $('#year').textContent = new Date().getFullYear();
 
   const fm = $('#filter-module');

@@ -5,68 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Practica matemàtiques, llengües, ciències i geografia amb activitats curtes, reptes i feedback immediat." />
   <title>FocusQuiz · Aprèn practicant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portada.css">
 </head>
 <body class="landing-body">
-  <header class="landing-header">
-    <a class="landing-brand" href="index.html" aria-label="FocusQuiz, inici">
-      <span class="brand-mark" aria-hidden="true">FQ</span>
-      <span class="brand-label">FocusQuiz</span>
-    </a>
-    <nav class="landing-nav" aria-label="Navegació principal">
+  <header class="fq-dashboard">
+    <a class="wordmark" href="index.html"><b aria-hidden="true">FQ</b>FocusQuiz</a>
+    <nav aria-label="Navegació principal">
       <a href="#com-funciona">Com funciona</a>
       <a href="#continguts">Continguts</a>
-      <a class="nav-selectivitat" href="selectivitat/">Selectivitat</a>
+      <a href="selectivitat/">Selectivitat</a>
       <a href="#professorat">Professorat</a>
     </nav>
-    <a class="landing-link" href="app.html">Entrar</a>
+    <a class="action login" href="app.html">Entrar ↗</a>
   </header>
-
   <main class="landing-main">
-    <section class="landing-hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Aprèn practicant</p>
-        <h1 id="hero-title">Practicar no ha de ser avorrit.</h1>
-        <p class="hero-subtitle">Repassa matemàtiques, llengües, ciències i geografia amb activitats curtes, reptes i feedback immediat.</p>
-        <div class="hero-cta">
-          <a class="cta-primary cta-daily" href="daily-session.html">Sessió diària <span aria-hidden="true">✦</span></a>
-          <a class="cta-primary" href="app.html">Començar a practicar <span aria-hidden="true">→</span></a>
-          <a class="cta-secondary" href="app.html#classSection">Entrar amb un codi</a>
-          <a class="cta-secondary selectivitat-mobile" href="selectivitat/">Selectivitat</a>
-        </div>
-        <a class="teacher-shortcut" href="portal/supabase-portal.html">Soc docent <span aria-hidden="true">↗</span></a>
+    <div class="fq-dashboard">
+      <div class="spread">
+        <h1>Què vols practicar avui?</h1>
+        <a class="action code" href="app.html#classSection">Entrar amb un codi　↗</a>
       </div>
-
-      <div class="quiz-preview" aria-label="Exemple d'una activitat de FocusQuiz">
-        <div class="preview-topline">
-          <span class="preview-subject">Matemàtiques</span>
-          <span class="preview-score">★ 120 punts</span>
-        </div>
-        <div class="preview-progress" aria-hidden="true"><span></span></div>
-        <p class="preview-step">Pregunta 3 de 8</p>
-        <h2>Quina fracció representa la part acolorida?</h2>
-        <div class="fraction-visual" aria-hidden="true">
-          <span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span></span>
-        </div>
-        <div class="preview-options" aria-hidden="true">
-          <span>1/4</span><span class="is-selected">3/4</span><span>2/3</span><span>4/3</span>
-        </div>
-        <p class="preview-feedback"><span aria-hidden="true">✓</span> Molt bé! Continua així.</p>
-        <span class="doodle doodle-star" aria-hidden="true">✦</span>
-        <span class="doodle doodle-line" aria-hidden="true"></span>
+      <div class="dash">
+        <a href="daily-session.html">
+          <svg aria-hidden="true" viewBox="0 0 500 500"><g transform="rotate(12 250 250)"><circle cx="250" cy="250" r="201" fill="#ffffff1a"/><circle cx="250" cy="250" r="156" fill="none" stroke="#ffffff40" stroke-width="36"/><circle cx="250" cy="250" r="156" fill="none" stroke="#ffda6d" stroke-width="36" stroke-linecap="round" stroke-dasharray="710 1000"/><path d="M256 100L150 267H236L210 395L355 211H265L305 100Z" fill="white"/></g></svg>
+          <small>✦　Pràctica guiada</small>
+          <h2>Sessió diària</h2>
+          <p>Una estona de repàs al teu ritme.</p>
+          <span class="action">Comença la sessió　→</span>
+        </a>
+        <a href="selectivitat/">
+          <small>Batxillerat　/　PAU</small>
+          <h2>Selectivitat</h2>
+          <p>Temari, exercicis i exàmens per matèria.</p>
+          <span class="action">Prepara les PAU　↗</span>
+        </a>
       </div>
-    </section>
-
-    <section class="subject-strip" id="continguts" aria-label="Assignatures disponibles">
-      <span>Matemàtiques</span><i aria-hidden="true"></i>
-      <span>Català</span><i aria-hidden="true"></i>
-      <span>Castellà</span><i aria-hidden="true"></i>
-      <span>Ciències</span><i aria-hidden="true"></i>
-      <span>Geografia</span>
-    </section>
+      <div class="spread" id="continguts">
+        <h2>Practica per matèria</h2>
+        <a href="app.html"><strong>Totes les activitats →</strong></a>
+      </div>
+      <div class="subjects">
+        <a href="app.html#modules-math"><b aria-hidden="true" style="background:#ffdc87">∑</b><span aria-hidden="true">↗</span>Matemàtiques</a>
+        <a href="app.html#modules-cat"><b aria-hidden="true" style="background:#c6d6ff">Aa</b><span aria-hidden="true">↗</span>Llengües</a>
+        <a href="app.html#modules-sci"><b aria-hidden="true" style="background:#fac2ad">⚛</b><span aria-hidden="true">↗</span>Ciències</a>
+        <a href="app.html#modules-geo"><b aria-hidden="true" style="background:#c5ebd7">◎</b><span aria-hidden="true">↗</span>Geografia</a>
+        <a href="reptes.html"><b aria-hidden="true" style="background:#ded1ff">✦</b><span aria-hidden="true">↗</span>Reptes</a>
+      </div>
+    </div>
 
     <section class="landing-features" id="com-funciona" aria-labelledby="features-title">
       <header>
