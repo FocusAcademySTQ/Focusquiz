@@ -34,7 +34,7 @@ header.fq-dashboard { height: 106px; border-bottom: 1px solid #dfe3ef; }
 .dash h2 { font-size: 39px; margin: 18px 0 8px; letter-spacing: -1.8px; }
 .dash p { font-size: 17px; line-height: 1.6; opacity: .76; }
 .dash .action { margin-top: 28px; }
-.fq-dashboard .subjects { display: flex; gap: 18px; padding-bottom: 90px; flex-wrap: wrap; }
+.fq-dashboard .subjects { display: flex; gap: 18px; padding-bottom: 32px; flex-wrap: wrap; }
 .subjects a { flex: 1 0 190px; background: white; border-radius: 20px; padding: 24px; font-size: 19px; font-weight: 700; letter-spacing: -.6px; }
 .subjects b { display: grid; place-items: center; width: 55px; height: 55px; border-radius: 16px; margin-bottom: 24px; color: #162749; }
 .subjects b svg {
