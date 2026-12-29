@@ -36,7 +36,16 @@ header.fq-dashboard { height: 106px; border-bottom: 1px solid #dfe3ef; }
 .dash .action { margin-top: 28px; }
 .fq-dashboard .subjects { display: flex; gap: 18px; padding-bottom: 90px; flex-wrap: wrap; }
 .subjects a { flex: 1 0 190px; background: white; border-radius: 20px; padding: 24px; font-size: 19px; font-weight: 700; letter-spacing: -.6px; }
-.subjects b { display: grid; place-items: center; width: 55px; height: 55px; border-radius: 16px; margin-bottom: 24px; color: #162749; font: 700 27px Georgia; }
+.subjects b { display: grid; place-items: center; width: 55px; height: 55px; border-radius: 16px; margin-bottom: 24px; color: #162749; }
+.subjects b svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .subjects span { float: right; }
 .fq-dashboard a:hover { text-decoration: underline; }
 .dash a:hover, .subjects a:hover { text-decoration: none; box-shadow: 0 6px 24px #172a5820; transform: translateY(-2px); }
