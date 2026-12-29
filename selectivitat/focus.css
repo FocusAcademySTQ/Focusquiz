@@ -171,3 +171,40 @@ article summary{scroll-margin:88px}#panel .pick input{flex:none}
 #alg tr:first-child{background:#f2f6fb}
 @media(max-width:1050px){#alg .agrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){#alg .agrid{grid-template-columns:1fr}#alg .formula{font-size:18px;padding:12px 4px}#alg .mx i{padding:0 3px}#alg .mx{font-size:16px;margin:2px}}
+
+/* Àlgebra · model A */
+#lesson{scroll-margin-top:82px}
+#alg .practice{--accent:#146f79;max-width:740px;margin:auto;color:#142744}
+.blockline,.segments{display:flex;justify-content:space-between;gap:6px}
+.blockline{margin-top:22px;font-size:14px;font-weight:650}
+.blockline span{white-space:nowrap;color:var(--accent)}
+.segments{margin:14px 0 24px}
+.segments i{flex:1;height:6px;border-radius:5px;background:#d7e0e9}
+.segments .now{background:var(--accent)}
+.segments .yes{background:#27996e}
+.segments .no{background:#ec9354}
+#alg .alg-card{background:white;border:1px solid #dfe5ec;box-shadow:0 10px 32px #22395709;border-radius:24px;padding:clamp(20px,5vw,44px);text-align:center;overflow-wrap:anywhere}
+.alg-card .kicker{color:var(--accent);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+#alg .alg-card h2{font-size:clamp(24px,4vw,32px);letter-spacing:-1px;margin:16px 0 24px;line-height:1.24;text-wrap:balance}
+.alg-card .problem{font:23px/1.5 Georgia;padding:18px 6px;border-radius:16px;background:#edf7f6}
+#alg .problem .mx{font:26px/1.5 Georgia;word-spacing:normal}
+#alg .problem .mx i{padding:0 9px}
+.alg-card form{display:flex;align-items:center;gap:10px;margin:24px auto 0;max-width:420px}
+#alg .alg-card input[type=number]{min-width:0;margin:0;font:500 18px Inter;color:inherit;cursor:text}
+.alg-card input::placeholder{font-size:15px}
+#alg .alg-card .go{margin:0;min-height:51px;border-radius:11px;font-size:15px}
+.alg-card .choices{flex-direction:column}
+#alg .alg-card label{margin:0;text-align:left}
+#alg .alg-card details{margin:20px auto 0}
+#alg .alg-card summary{display:inline-flex;gap:8px;cursor:pointer;color:var(--accent);font-size:14px;font-weight:650;padding:6px}
+.alg-card .right,.alg-card .wrong{border-radius:14px;background:#fff2df;padding:15px;margin-top:18px}
+.alg-card .right{background:#dcf6ec}
+@media(max-width:500px){
+ #alg .alg-card .go{padding-inline:12px}
+ #alg .problem .mx{font-size:21px}
+ #alg .problem .mx i{padding:0 4px}
+ .alg-card .problem{font-size:19px}
+ #alg .alg-card form{flex-wrap:wrap}
+ #alg .alg-card input[type=number]{flex:1 1 124px}
+ .segments{margin-bottom:16px}
+}
