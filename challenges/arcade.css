@@ -1,0 +1,58 @@
+@font-face{font-family:Inter;src:url(../selectivitat/Inter.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#e0efff,#f4f6fc);min-height:100vh;color:#08163a;font:16px Inter,sans-serif;--accent:#185df0}
+header,footer,#hud{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.pad,dialog,#scene{background:white;border-radius:20px;box-shadow:0 6px 20px #2548971c}
+header{margin:12px;padding:13px 3%;font-weight:800}
+a{color:inherit;text-decoration:none}
+header a:first-child{font-size:clamp(21px,3vw,38px);letter-spacing:-.06em}
+header span{color:#145fff}
+main{width:min(97%,1510px);margin:auto}
+h1{text-align:center;font-size:clamp(24px,4vw,58px);letter-spacing:-.045em;margin:2vh 0}
+#game{display:grid;grid-template-columns:1fr 3.25fr 1fr;gap:1vw;align-items:stretch}
+.zombie{--accent:#7525d4}
+.zombie #game{grid-template-columns:3fr 1fr;margin:auto}
+.zombie #game{max-width:min(100%,130vh)}
+#scene{position:relative;overflow:hidden;outline:5px solid white;align-self:center}
+canvas{display:block;width:100%;image-rendering:pixelated;background:center/100% 100% url(castle.webp)}
+.zombie canvas{background-image:url(zombie.webp)}
+#hud{background:#071533;color:white;font-size:clamp(14px,1.9vw,30px);font-weight:850;padding:1% 3%;min-height:42px}
+body:not(.zombie) #hud{position:absolute;width:100%;background:linear-gradient(#06143891,transparent)}
+#hud b{flex:1;text-align:center;border:3px solid white;border-radius:1em;font-size:.8em;text-shadow:1px 1px 3px #000;background:linear-gradient(90deg,var(--color) var(--hp),#152445 var(--hp))}
+#hud strong{color:#ff4354;letter-spacing:2px}
+#hud span{color:#ffda50}
+.pad{display:grid;grid-template-rows:auto 1fr auto 3fr auto;gap:3%;padding:0 5% 6%;overflow:hidden;min-width:0;border:2px solid #d1dff2;text-align:center}
+.red{--accent:#db1738}
+.pad h2{margin:0 -6%;padding:6% 3%;background:var(--accent);color:white;font-size:clamp(14px,2.1vw,36px);overflow-wrap:anywhere}
+.question,output{align-self:center;font-weight:850;font-size:clamp(16px,2.45vw,45px);letter-spacing:-.04em}
+output{border:2px solid #b9c9e6;border-radius:12px;padding:.25em;min-height:1.9em}
+.wrong{background:#ffe5ec;color:#a21132;font-size:1.1rem}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+button,input,select,textarea{font:inherit;border:1px solid #c1d0e6;padding:10px;border-radius:10px;color:inherit}
+button{background:var(--accent);color:white;border:none;font-weight:750;cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(.93)}
+button:disabled{opacity:.55}
+.pad button{font-size:clamp(15px,2.1vw,36px);padding:.28em 0}
+.keys button{color:inherit;background:#f6f9ff;border:2px solid #cad7e9}
+.zombie .keys button{background:#ebe7ff;border:0}
+footer{justify-content:center;margin:15px auto;font-size:.95rem}
+dialog{width:min(94%,560px);border:0;color:inherit;max-height:92vh;padding:24px}
+dialog::backdrop{background:#071638a6}
+dialog h2{margin-top:0}
+dialog label{display:grid;gap:5px;margin:12px 0;font-weight:650}
+dialog p{line-height:1.5}
+dialog a{margin-left:10px}
+#shop button{margin:0 6px 12px 0}
+#error{color:#bd1733}
+@media(max-width:850px){
+ #game,.zombie #game{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
+ #scene{grid-column:1/-1;grid-row:1;width:100%}
+ .zombie .pad{grid-column:1/-1}
+ .pad{gap:4px;padding:0 5% 8px;grid-template-rows:auto auto auto 1fr auto}
+ .pad button{min-height:35px;font-size:18px}
+ .pad h2{padding:5px}
+ header{font-size:13px}
+ main{width:94%}
+ footer{font-size:12px}
+ #hud{min-height:30px}
+}
