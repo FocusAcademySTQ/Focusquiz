@@ -480,10 +480,10 @@ Nil"></textarea>
                     <div class="ttm-rope"></div>
                     <div class="ttm-flag" id="ttmFlag"></div>
                   </div>
-                  <div class="ttm-tugger ttm-tugger--left" id="ttmBluePullerA" aria-hidden="true">🧍‍♂️</div>
-                  <div class="ttm-tugger ttm-tugger--left b" id="ttmBluePullerB" aria-hidden="true">🧍‍♂️</div>
-                  <div class="ttm-tugger ttm-tugger--right" id="ttmRedPullerA" aria-hidden="true">🧍‍♂️</div>
-                  <div class="ttm-tugger ttm-tugger--right b" id="ttmRedPullerB" aria-hidden="true">🧍‍♂️</div>
+                  <div class="ttm-tugger ttm-tugger--left" id="ttmBluePullerA" aria-hidden="true"></div>
+                  <div class="ttm-tugger ttm-tugger--left b" id="ttmBluePullerB" aria-hidden="true"></div>
+                  <div class="ttm-tugger ttm-tugger--right" id="ttmRedPullerA" aria-hidden="true"></div>
+                  <div class="ttm-tugger ttm-tugger--right b" id="ttmRedPullerB" aria-hidden="true"></div>
                 </div>
               </section>
 
@@ -1219,7 +1219,7 @@ Nil"></textarea></label>
       }
 
       function updateRope() {
-        const pct = 50 + (state.ropePos / LIMIT) * 45;
+        const pct = 50 + (state.ropePos / LIMIT) * 10;
         const clamped = Math.min(95, Math.max(5, pct));
         els.flag.style.left = `${clamped}%`;
         const {blue,red}=state.teams;
@@ -1228,14 +1228,11 @@ Nil"></textarea></label>
         info.textContent=state.sudden?'Mort sobtada · El primer encert guanya':
           (danger?'En perill · '+(blue.score?red:blue).name:'Cada 3 encerts seguits, estirada doble')+
           ' · Ratxes '+(blue.streak||0)+' / '+(red.streak||0);
-        const pull = Math.max(0, Math.min(18, Math.abs(state.ropePos) * 1.7));
-        const blueTowardMiddle = state.ropePos > 0 ? pull : 0;
-        const redTowardMiddle = state.ropePos < 0 ? pull : 0;
-
-        if (els.bluePullerA) els.bluePullerA.style.left = `${6 + blueTowardMiddle}%`;
-        if (els.bluePullerB) els.bluePullerB.style.left = `${20 + blueTowardMiddle}%`;
-        if (els.redPullerA) els.redPullerA.style.right = `${20 + redTowardMiddle}%`;
-        if (els.redPullerB) els.redPullerB.style.right = `${6 + redTowardMiddle}%`;
+        const shift=state.ropePos/LIMIT;
+        els.bluePullerA.style.left=(2+shift*2)+'%';
+        els.bluePullerB.style.left=(23+shift*6)+'%';
+        els.redPullerA.style.right=(23-shift*6)+'%';
+        els.redPullerB.style.right=(2-shift*2)+'%';
       }
 
       function setQuestion(teamKey,shared) {

@@ -74,9 +74,9 @@ function sportsSetup(root,rope){
   }
   const kits={'#2455d9':'Blau','#cf3447':'Vermell','#087b59':'Verd','#723ec6':'Lila','#bd5100':'Taronja'}
   if(rope){
-    const faces={sport:'Esportista',cap:'Gorra',band:'Diadema',curls:'Rínxols'}
-    select('blueFace','Personatge 1',faces,'cap')
-    select('redFace','Personatge 2',faces,'curls')
+    const faces={duo:'Duo retro',pony:'Cua alta',sport:'Esportista',cap:'Gorra',band:'Diadema',curls:'Rínxols'}
+    select('blueFace','Personatge 1',faces,'duo')
+    select('redFace','Personatge 2',faces,'duo')
     select('blueKit','Equipació 1',kits)
     select('redKit','Equipació 2',kits,'#cf3447')
     select('scene','Escenari',{beach:'Platja',mountain:'Muntanya',stadium:'Estadi',school:'Pati escolar'})
@@ -108,6 +108,67 @@ function cupResult(state,els,side,score){
   if(finished)state.tournament=null
 }
 
+// One letter per pixel. The hands stay on the rope while the head moves.
+function pixelAthlete(style,kit,blond){
+  const palette={
+    X:'#121327',W:'#fffbed',K:kit,D:'color-mix(in srgb,'+kit+' 55%,#111032)',
+    L:'color-mix(in srgb,'+kit+' 55%,white)',N:'#25335a',B:'#a8bcda',
+    F:'#ffba78',S:'#d16a44',H:'#ffe1a2',M:'#b82238',
+    a:blond?'#ad4e18':'#412031',b:blond?'#f99922':'#853e23',c:blond?'#ffde47':'#c26732',d:blond?'#fff39a':'#ffa951'
+  }
+  function layer(x,y,rows){
+    const paths={}
+    rows.split('/').forEach((row,i)=>{
+      for(const run of row.matchAll(/([A-Za-z])\1*/g)){
+        const key=run[1]
+        paths[key]=(paths[key]||'')+'M'+(x+run.index)+' '+(y+i)+'h'+run[0].length+'v1H'+(x+run.index)+'Z'
+      }
+    })
+    return Object.entries(paths).map(([k,d])=>'<path fill="'+palette[k]+'" d="'+d+'"/>').join('')
+  }
+  const pony=layer(0,0,[
+    '...XXXXX','..XbccbaX','.XbcdccbaX','XbcdcbbaaaX','XbcbbbaXKKX',
+    'XbbbaaX.XDX','XbbaaX','XcbaaX','XcbaaX','XbbaaX','XbaaX',
+    'XaaaX','XbaX','XaX','XX'
+  ].join('/'))
+  const head=layer(3,2,[
+    '.....XX...XX','...XXbcXXXbcXX','..XbccdcbccccaX','.XbcddcccbccbaXX',
+    'XabcccbccbbbabbX','XabbbaabbbaaaaX','XaabbaaaabaaaX',
+    'XaaaabbbbaSSFX','XaaaabbaSFHHHX','XaaaabSFHHFFFX',
+    'XaXXaaFFXXFFXX','XXFSXaFHHHXXWX','.XHSXFFHWWXWXX',
+    '.XSFFSFFWWXWFX','..XXFSFFFBBFFFX','...XSSFFFXXXXX',
+    '....XSSFXWWWX','.....XSSXMMMX','......XXXXXXX'
+  ].join('/'))
+  const hats={
+    cap:layer(2,2,'....XXXXXXXX/..XXLLLLKKKKX/.XLKKKKKKKKKKX/XLKKKKKWWKKKKKX/XKKKKKKWWKKKKKX/XDDKKKKKKKXXXXXXXXX/XDDDDXXXXXKKKKKKKKX/.XXXX.....XXXXXXXX'),
+    curls:layer(0,0,'...XXXX..XXX/..XbcbbXXbcbX/.XbcbabbcbcbaX/XXabbaabbbaaaXX/XbbabbaaabbabbaX/XcbaabaaXaaaabaX/XbaaabbX.XXXXXX/.XabaaX/XbcbaaX/XbaaaX/.XaaX/..XX'),
+    band:'',sport:''
+  }
+  const band=layer(3,8,'..XXXXXXXXXXXX/.XLLLLKKKKKKKKX/XKKKKKKKKDDDDDX/XDDDDDDDDXXXXX/.XXXXX')
+  const body=layer(0,18,[
+    '.........XXXXX','.......XXKWWDKXXX','......XLKLLKKKKKKXX',
+    '......XKKKKKKKKDKKXXXXXX','......XDKKKKKKKDDSSFFFFX',
+    '.......XDDKKKKKDXXXXXXX','.......XDDDKKKKDX',
+    '........XDDKKKKKX','........XDDDDDDDDX','.......XWWWWWWWWWX',
+    '......XNKKDDDDDDDNX','.....XNKDDDDXXXXDDNX','....XNNDDDDX....XDDNX',
+    '...XWWNNNNX.....XNNWWX','..XHHFWWXX.......XWFFFX',
+    '..XFFFSSX........XSHHFX','...XFSFX..........XSFFX',
+    '...XWWWX...........XWWWX','...XKKKX...........XKKKX',
+    '...XWWWX...........XWWWX','..XDKKLXX..........XDKKLXX',
+    '.XDKWWKKX..........XDKWWKKX','.XKKKKKKX..........XKKKKKKX',
+    '.XWBBBBWX..........XWBBBBWX','..XXXXXX............XXXXXX'
+  ].join('/'))
+  const grip=layer(5,19,[
+    '..XXXXXX','.XLKKKKX','XLKKKKKDXXXXXXXXX.XXXX',
+    'XKKKKKKXHHHWWXHHFXHHHFX','XDKKKKKXFFFWWXFFSXFFSFX',
+    '.XDDDDDSSSSBBXSSSXSSSSX','..XXXXXXXXXXXXXXXXXXXX'
+  ].join('/'))
+  return '<svg viewBox="0 0 28 46" shape-rendering="crispEdges" aria-hidden="true">'+
+    '<path fill="#17254c38" d="M1 42h26v2H1z"/>'+'<g transform="translate(-5 0) skewX(8)">'+body+'</g><g class="torso">'+
+    (style==='pony'?pony:'')+'<g transform="translate(-2 0) skewX(5)">'+head+(style==='curls'||style==='cap'?hats[style]:'')+
+    (style==='band'||style==='pony'?band:'')+'</g></g>'+'<g transform="translate(-2 0)">'+grip+'</g></svg>'
+}
+
 function dressPullers(root,options){
   const arena=root.querySelector('.ttm-rope-zone')
   arena.dataset.scene=options.scene.value
@@ -115,32 +176,15 @@ function dressPullers(root,options){
   for(const [side,position] of [['blue','left'],['red','right']]){
     const color=options[side+'Kit'].value
     root.querySelector('.ttm-team-head--'+side).style.background=color
-    const face=options[side+'Face'].value
-    const hair={
-      cap:'<path fill="currentColor" d="M12 30Q15 0 42 13L58 23Z"/>',
-      band:'<path stroke="white" stroke-width="6" d="M12 26L49 21"/>',
-      curls:'<g fill="#382536"><circle cx="15" cy="21" r="11"/><circle cx="27" cy="13" r="11"/><circle cx="40" cy="15" r="10"/></g>',
-      sport:''
-    }[face]
-    root.querySelectorAll('.ttm-tugger--'+position).forEach(el=>{
-      el.style.color=color
+    const pair=options[side+'Face'].value==='duo'
+      ? (side==='blue'?['pony','band']:['curls','sport'])
+      : [options[side+'Face'].value,options[side+'Face'].value]
+    root.querySelectorAll('.ttm-tugger--'+position).forEach((el,i)=>{
       el.classList.remove('fallen')
-      el.innerHTML=`<svg viewBox="0 0 100 130">
-        <ellipse cx="52" cy="121" rx="43" ry="5" fill="#19233c33"/>
-        <g fill="none" stroke="#192744" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M42 84L24 114H13M43 83L68 93L77 115H87"/>
-        </g>
-        <g class="torso">
-          <path d="M27 60L44 83" stroke="currentColor" stroke-width="34" stroke-linecap="round"/>
-          <path d="M35 55L50 71L86 65" fill="none" stroke="#ffc28e" stroke-width="11" stroke-linecap="round"/>
-          <circle cx="31" cy="31" r="19" fill="#ffc28e"/>
-          <path fill="#35273a" d="M14 41Q1 8 30 9Q47 8 50 22L24 28L21 40Z"/>
-          ${hair}<circle cx="41" cy="31" r="2.6"/><path stroke="#532f26" stroke-width="2" d="M36 40l8-2"/>
-        </g></svg>`
+      el.innerHTML=pixelAthlete(pair[i],color,side==='red'&&i===1)
     })
   }
 }
-
 
 // Coordinates are in CSS pixels. Substeps prevent fast shots crossing a disc.
 function createPitch(state,els,options,bindDrag){

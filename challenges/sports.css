@@ -14,15 +14,15 @@
 .podium b:nth-child(2){padding:32px 4px;background:#ffdf80}
 .podium b:last-child{padding:10px 4px;background:#ffd3ac}
 .ttm-score,.ttm-team-head,.ttm-timer{overflow-wrap:anywhere;min-width:0}
-.ttm-tugger{width:21%;top:50%;animation:none;transform:translateY(-50%) scaleX(var(--dir,1));transition:left .35s,right .35s,transform .52s}
+.ttm-tugger{width:22%;top:50%;animation:none;z-index:2;transform:translateY(-50%) scaleX(var(--dir,1));transition:left .35s,right .35s,transform .52s}
 .ttm-tugger--right{--dir:-1}
 .ttm-tugger svg{display:block;width:100%;overflow:visible}
-.torso{transform-origin:42px 83px;animation:heave .8s alternate infinite ease-in-out}
+.torso{animation:heave .65s steps(2,end) alternate infinite}
 .b .torso{animation-delay:-.22s}
-@keyframes heave{from{transform:rotate(6deg)}to{transform:rotate(-9deg)}}
+@keyframes heave{to{transform:translate(-1px,1px)}}
 .ttm-tugger.fallen{transform:translateY(-12%) scaleX(var(--dir,1)) rotate(-82deg)}
 .fallen .torso{animation:none}
-.ttm-track{background:#834123;z-index:1;pointer-events:none}
+.ttm-track{background:#834123;z-index:1;left:3%;right:3%;pointer-events:none}
 .ttm-rope{background:repeating-linear-gradient(125deg,#844121 0 3px,#c77737 4px 8px,#f5c377 9px 10px)}
 .ttm-flag{background:#ed354e;border:2px solid white;box-shadow:0 2px 6px #0003}
 .ttm-center{opacity:.5}
