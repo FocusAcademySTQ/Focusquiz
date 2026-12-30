@@ -590,44 +590,7 @@ function scrollToSection(id){
 }
 
 function buildHome(){
-  const grid = $('#moduleGrid');
-  grid.innerHTML = '';
-
-  // Helper per pintar seccions per categories
-  function renderSection(title, cat){
-    const mods = MODULES.filter(m=>m.category===cat);
-    if(!mods.length) return;
-    const section = document.createElement('div');
-    section.id = `modules-${cat}`;
-    section.innerHTML = `<div class="section-title">${title}</div>`;
-    const subgrid = document.createElement('div');
-    subgrid.className = 'grid'
-      + (cat==='math' ? ' grid--math' : '')
-      + (cat==='sci' ? ' grid--sci' : '')
-      + (cat==='geo' ? ' grid--geo' : '');
-    mods.forEach(m=>{
-      const el = document.createElement('div');
-      el.className='option';
-      const badge = m.badge ? `<span class="option-badge">${m.badge}</span>` : '';
-      el.innerHTML = `
-        ${badge}
-        <h3>${m.name}</h3>
-        <p>${m.desc}</p>`;
-      el.onclick = ()=> openConfig(m.id);
-      subgrid.appendChild(el);
-    });
-    section.appendChild(subgrid);
-    grid.appendChild(section);
-  }
-
-  // Seccions
-  renderSection('Mòduls de matemàtiques','math');
-  renderSection('Mòduls de llengua catalana','cat');
-  renderSection('Mòduls de llengua castellana','esp');
-  renderSection('Mòduls de llengua anglesa','ang');
-  renderSection('Mòduls de ciències','sci');
-  renderSection('Mòduls de geografia','geo');
-  renderSection('Mòduls de repàs','rep');
+  window.FocusCatalog.render(MODULES, openConfig);
 
   // filtre resultats
   const fm = $('#filter-module');

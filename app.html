@@ -166,6 +166,7 @@
   </style>
   <link rel="stylesheet" href="challenges/sports.css">
   <link rel="stylesheet" href="challenges/multiplication-balloons.css">
+  <link rel="stylesheet" href="assets/modules.css">
 </head>
   <!-- LOGIN LOCAL (overlay) -->
 <div id="loginOverlay" class="login-overlay" hidden>
@@ -229,16 +230,54 @@
     <!-- HOME -->
     <section id="view-home" class="hero">
       <div class="panel card">
-        <section class="fq-home-landing fq-home-landing--compact" aria-labelledby="focusQuizHomeTitle">
-          <div class="fq-home-landing__content">
-            <h2 id="focusQuizHomeTitle" class="title">Com funcionen els mòduls?</h2>
-            <p class="subtitle">Tria una assignatura, configura què vols practicar i comença els exercicis. En acabar, podràs consultar-ne els resultats.</p>
+        <div id="catalog">
+          <div class="catalog-head">
+            <a class="wordmark" href="index.html"><i>FQ</i>FocusQuiz</a>
+            <nav aria-label="Seccions">
+              <a href="app.html" aria-current="page">ESO</a>
+              <a href="selectivitat/">Selectivitat</a>
+              <a href="teoria.html">Teoria</a>
+              <a href="reptes.html">Reptes</a>
+              <a href="#classSection">Aula</a>
+            </nav>
+            <div class="catalog-tools">
+              <a class="code-link" href="#classSection">Entrar amb un codi　↗</a>
+              <details>
+                <summary aria-label="Perfil i més opcions" title="Perfil i més opcions">☰</summary>
+                <div>
+                  <button data-control="activeUser">Resultats · <span id="profile-name"></span></button>
+                  <a href="#tutorSection">Tutor</a>
+                  <button onclick="showFocusMind()">FocusMind</button>
+                  <a href="/portal/supabase-portal.html">Accés professorat</a>
+                  <button data-control="switchUserBtn">Canvia d’alumne</button>
+                  <button data-control="logoutBtn">Surt</button>
+                </div>
+              </details>
+            </div>
           </div>
-          <a class="daily-menu-cta" href="daily-session.html"><span aria-hidden="true">✦</span><span><strong>FocusDay Matemàtiques</strong><small>10–15 minuts adaptats al teu progrés</small></span><b aria-hidden="true">→</b></a>
-          <a class="daily-menu-cta" href="daily-catalan.html"><span aria-hidden="true">Ç</span><span><strong>FocusDay Català</strong><small>Repàs diari de llengua, lectura i escriptura</small></span><b aria-hidden="true">→</b></a>
-        </section>
-
-        <div id="moduleGrid"></div>
+          <section class="daily-panel" aria-label="Pràctica diària">
+            <div class="daily-week">
+              <div><h2>Aquesta setmana</h2><strong id="daily-count"></strong></div>
+              <div id="daily-days"></div>
+              <p id="daily-tip"></p>
+            </div>
+            <a class="daily-card" href="daily-session.html">
+              <small>Sessió diària</small><h3>Matemàtiques</h3>
+              <img src="assets/daily-math.svg" alt=""><span>Comença　→</span>
+            </a>
+            <a class="daily-card" href="daily-catalan.html">
+              <small>Sessió diària</small><h3>Català</h3>
+              <img src="assets/daily-cat.svg" alt=""><span>Comença　→</span>
+            </a>
+          </section>
+          <div class="catalog-title">
+            <h2>Explora els mòduls</h2>
+            <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15 21 21"/></svg><input id="catalog-search" type="search" placeholder="Cerca un mòdul" aria-label="Cerca un mòdul"></label>
+          </div>
+          <nav id="subjects" aria-label="Assignatures"></nav>
+          <div id="moduleGrid"></div>
+          <p id="empty-modules" role="status" hidden>Cap mòdul coincideix amb la cerca.</p>
+        </div>
 
         <!-- 🧠 Consell del tutor -->
         <div id="tutorSection" class="panel card tutor-card">
@@ -810,7 +849,6 @@ Nil"></textarea></label>
   <script src="quim.js" defer></script>
   <script src="geo.js" defer></script>
   <script src="tutor.js"></script>
-  <script src="flashcards.js" defer></script>
 
   <!-- 🔹 Després el bloc del login local -->
   <script>
@@ -2170,6 +2208,8 @@ Nil"></textarea></label>
 
   <!-- 🔹 Lògica principal i generadors de matemàtiques -->
   <script type="module" src="supabase/student-sync.js"></script>
+  <script src="daily-profile-store.js" defer></script>
+  <script src="assets/modules.js" defer></script>
   <script src="main.js" defer></script>
   <script src="focusmind.js" defer></script>
   <script src="math.js" defer></script>
