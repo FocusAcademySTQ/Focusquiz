@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reptes · FocusQuiz</title>
+<link rel="stylesheet" href="challenges/sports.css">
+<link rel="stylesheet" href="challenges/arcade.css">
+<script defer src="/assets/analytics.js"></script>
+<script defer src="challenges/sports.js"></script>
+<script defer src="challenges/arcade.js"></script>
+</head>
+<body>
+<header><a href="index.html">Focus<span>Quiz</span></a><a href="reptes.html">← Torna als reptes</a></header>
+<main>
+<h1></h1>
+<div id="game">
+<section id="scene">
+<div id="hud"></div>
+<canvas width="540" height="360"></canvas>
+</section>
+</div>
+<footer><span id="hint" role="status"></span> <button id="pause">Pausa</button></footer>
+</main>
+<dialog id="setup">
+<form>
+<h2></h2>
+<p id="rules"></p>
+<label>Dificultat<select id="level"><option>Fàcil</option><option>Mitjana</option><option>Difícil</option></select></label>
+<label>Operacions<select id="ops"><option value="+−×÷">Totes</option><option value="+">Sumes</option><option value="−">Restes</option><option value="×">Multiplicacions</option><option value="÷">Divisions</option></select></label>
+<div id="teams">
+<label>Modalitat<select id="mode"><option value="2">Duel</option><option value="4">Campionat de 4 equips</option><option value="8">Campionat de 8 equips</option></select></label>
+<label>Noms dels equips, un per línia<textarea id="names" rows="2">Equip blau
+Equip vermell</textarea></label>
+</div>
+<p role="alert" id="error"></p>
+<button>Comença</button> <a href="reptes.html">Torna als reptes</a>
+</form>
+</dialog>
+<dialog id="message"><h2></h2><p></p><div id="board"></div><div id="shop"></div><button id="next"></button> <a href="reptes.html">Torna als reptes</a></dialog>
+</body></html>
