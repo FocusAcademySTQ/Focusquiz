@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" preserveAspectRatio="none">
+<style>g.scene{display:none}g:target{display:inline}</style>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#65c6fa"/><stop offset=".5" stop-color="#fffadf"/></linearGradient>
+<pattern id="seats" width="32" height="24" patternUnits="userSpaceOnUse"><path fill="#304678" d="M0 0H32V24H0z"/><circle fill="#fac464" cx="8" cy="6" r="4"/><circle fill="#fc7866" cx="21" cy="18" r="5"/><circle fill="white" cx="28" cy="4" r="3"/></pattern>
+<pattern id="windows" width="44" height="46" patternUnits="userSpaceOnUse"><rect width="30" height="32" fill="#49839d" stroke="white" stroke-width="5"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H500V400H0z"/>
+<circle cx="394" cy="65" r="35" fill="#fff496"/>
+<path fill="white" d="M30 75Q29 51 58 54C66 12 123 26 122 54Q165 47 164 75Z"/>
+<g id="beach" class="scene">
+<path fill="#33bfd0" d="M0 120H500V400H0Z"/>
+<path fill="#ffe2a1" stroke="#fff9e2" stroke-width="7" d="M-5 164Q90 150 220 166T505 159V410H-5Z"/>
+<path fill="#fff" d="M297 127L335 71V127ZM340 127V87L363 127Z"/><path fill="#c45034" d="M286 132H370L357 143H300Z"/>
+<path stroke="#b57f4b" stroke-width="12" fill="none" d="M12 186Q12 93 60 65"/><path fill="#198660" d="M60 65Q117 25 144 98L60 65Q95 74 85 120L60 65Q16 49 1 101Q-8 22 60 65Q12 13 0 16Q63 -8 60 65Z"/>
+</g>
+<g id="mountain" class="scene">
+<path fill="#718fb4" d="M0 180L112 28L230 142L335 12L500 180V400H0Z"/>
+<path fill="white" d="M75 78L112 28L169 84L125 65L113 81L98 64ZM284 76L335 12L393 71L345 52L329 70L320 55Z"/>
+<path fill="#277863" d="M0 88Q180 194 500 96V400H0Z"/>
+<path fill="#a3d67b" d="M0 144Q280 196 500 144V400H0Z"/>
+</g>
+<g id="school" class="scene">
+<path fill="#f3a268" d="M0 35H245V180H0ZM260 75H500V180H260Z"/>
+<path fill="url(#windows)" d="M0 46H220V138H0ZM264 92H500V138H264Z"/>
+<path fill="#db8868" d="M0 168H500V400H0Z"/>
+<path stroke="white" stroke-width="4" d="M0 312H500M250 166V400"/><ellipse cx="250" cy="312" rx="90" ry="33" fill="none" stroke="white" stroke-width="4"/>
+</g>
+<g id="stadium" class="scene">
+<path fill="url(#seats)" stroke="white" stroke-width="8" d="M-5 35Q250 92 505 35V220H-5Z"/>
+<path fill="#55b975" stroke="white" stroke-width="6" d="M-5 145Q250 189 505 145V410H-5Z"/>
+<ellipse cx="250" cy="248" rx="144" ry="42" stroke="#fff9" stroke-width="4" fill="none"/>
+</g></svg>

@@ -164,7 +164,7 @@
       to { transform: translateY(-52%) translateX(-8px); }
     }
   </style>
-
+  <link rel="stylesheet" href="challenges/sports.css">
   <link rel="stylesheet" href="challenges/multiplication-balloons.css">
 </head>
   <!-- LOGIN LOCAL (overlay) -->
@@ -405,23 +405,23 @@
                     <button type="button" class="ttm-level" data-level="medium">🟡 Mitjà</button>
                     <button type="button" class="ttm-level" data-level="hard">🔴 Difícil</button>
                   </div>
-                  <p class="subtitle" style="margin:.55rem 0 0">Regla nova: guanya l’equip que aconsegueix <strong>4 encerts més</strong> que l’altre.</p>
+                  <p class="subtitle" style="margin:.55rem 0 0">Regla nova: guanya l’equip que aconsegueix <strong>4 punts d’avantatge</strong>. Cada tercer encert consecutiu val dos punts. En cas d’empat, el primer encert decideix.</p>
                   <div class="ttm-mode-buttons" role="group" aria-label="Mode de joc">
                     <button type="button" class="ttm-mode-btn is-active" data-mode="duel">1 vs 1</button>
                     <button type="button" class="ttm-mode-btn" data-mode="champ">Mode campionat</button>
                   </div>
                   <label class="ttm-tour-field" id="ttmBracketField" hidden>
-                    Mida del bracket
+                    Participants
                     <select id="ttmBracketSize">
-                      <option value="4">4 jugadors/es</option>
-                      <option value="8">8 jugadors/es</option>
+                      <option value="4">4 equips</option>
+                      <option value="8">8 equips</option>
                     </select>
                   </label>
                   <div class="ttm-module-config" id="ttmModuleConfigBox">
                     <div id="ttmModuleConfigFields" class="controls"></div>
                   </div>
                   <label class="ttm-tour-field" id="ttmParticipantsField" hidden>
-                    Participants del campionat (una línia per jugador/a)
+                    Participants del campionat (una línia per equip)
                     <textarea id="ttmParticipantsInput" placeholder="Anna
 Marc
 Laia
@@ -430,25 +430,16 @@ Nil"></textarea>
                 </div>
 
                 <div class="ttm-step" data-step="3">
-                  <p><strong>Nom dels equips</strong></p>
+                  <p><strong>Equips i configuració</strong></p>
                   <div class="ttm-team-inputs">
-                    <label>Equip 1 (blau)
+                    <label>Equip 1
                       <input id="ttmBlueNameInput" type="text" maxlength="20" placeholder="Ex: Dracs blaus" />
                     </label>
-                    <label>Equip 2 (vermell)
+                    <label>Equip 2
                       <input id="ttmRedNameInput" type="text" maxlength="20" placeholder="Ex: Flames roges" />
                     </label>
                   </div>
-                  <label class="ttm-module-field" style="margin-top:.75rem; display:block;">
-                    Personatges del tira-corda
-                    <select id="ttmCharacterModeSelect">
-                      <option value="auto">Automàtic (imatges si existeixen)</option>
-                      <option value="emoji">Només emojis</option>
-                      <option value="team">Imatges separades per equip</option>
-                      <option value="shared">Una sola imatge per als dos equips</option>
-                    </select>
-                  </label>
-                  <p class="subtitle" style="margin:.4rem 0 0;">Rutes suportades (extensions: <code>.png</code>, <code>.jpg</code>, <code>.jpeg</code>, <code>.webp</code>): <code>assets/challenges/tug-war-blue.*</code>, <code>assets/challenges/tug-war-red.*</code>, <code>assets/challenges/tug-war.*</code>.</p>
+
                 </div>
 
                 <p id="ttmSetupError" class="ttm-error" aria-live="polite"></p>
@@ -547,18 +538,18 @@ Nil"></textarea>
                     <button type="button" class="ttm-mode-btn is-active" data-mode="duel">1 vs 1</button>
                     <button type="button" class="ttm-mode-btn" data-mode="champ">Mode campionat</button>
                   </div>
-                  <label class="ttm-tour-field" id="capBracketField" hidden>Mida del bracket<select id="capBracketSize"><option value="4">4 jugadors/es</option><option value="8">8 jugadors/es</option></select></label>
+                  <label class="ttm-tour-field" id="capBracketField" hidden>Participants<select id="capBracketSize"><option value="4">4 equips</option><option value="8">8 equips</option></select></label>
                   <div class="ttm-module-config"><div id="capModuleConfigFields" class="controls"></div></div>
-                  <label class="ttm-tour-field" id="capParticipantsField" hidden>Participants del campionat (una línia per jugador/a)<textarea id="capParticipantsInput" placeholder="Anna
+                  <label class="ttm-tour-field" id="capParticipantsField" hidden>Participants del campionat (una línia per equip)<textarea id="capParticipantsInput" placeholder="Anna
 Marc
 Laia
 Nil"></textarea></label>
                 </div>
                 <div class="ttm-step" data-step="3">
-                  <p><strong>Nom dels equips</strong></p>
+                  <p><strong>Equips i configuració</strong></p>
                   <div class="ttm-team-inputs">
-                    <label>Equip 1 (blau)<input id="capBlueNameInput" type="text" maxlength="20" placeholder="Ex: Dracs blaus" /></label>
-                    <label>Equip 2 (vermell)<input id="capRedNameInput" type="text" maxlength="20" placeholder="Ex: Flames roges" /></label>
+                    <label>Equip 1<input id="capBlueNameInput" type="text" maxlength="20" placeholder="Ex: Dracs blaus" /></label>
+                    <label>Equip 2<input id="capRedNameInput" type="text" maxlength="20" placeholder="Ex: Flames roges" /></label>
                   </div>
                   <div class="ttm-team-inputs" style="margin-top:.65rem;">
                     <label>Color xapa equip 1
@@ -952,7 +943,7 @@ Nil"></textarea></label>
   });
   </script>
 
-
+  <script src="challenges/sports.js"></script>
   <script>
     // ===== Lògica del repte: Joc de la corda =====
     (() => {
@@ -970,7 +961,7 @@ Nil"></textarea></label>
         moduleId: 'arith',
         moduleMeta: null,
         moduleOptions: {},
-        characterMode: 'auto',
+
         gameMode: 'duel',
         bracketSize: 4,
         tournament: null,
@@ -985,13 +976,6 @@ Nil"></textarea></label>
         }
       };
 
-      const spriteExtensions = ['png', 'jpg', 'jpeg', 'webp'];
-      const buildSpriteCandidates = (name) => spriteExtensions.map((ext) => `assets/challenges/${name}.${ext}`);
-
-      const tuggerSpriteCandidates = {
-        blue: [...buildSpriteCandidates('tug-war-blue'), ...buildSpriteCandidates('tug-war')],
-        red: [...buildSpriteCandidates('tug-war-red'), ...buildSpriteCandidates('tug-war')]
-      };
 
       const els = {
         modal: document.getElementById('ttmModal'),
@@ -1013,7 +997,7 @@ Nil"></textarea></label>
         teamInputsWrap: root.querySelector('.ttm-team-inputs'),
         blueNameInput: document.getElementById('ttmBlueNameInput'),
         redNameInput: document.getElementById('ttmRedNameInput'),
-        characterModeSelect: document.getElementById('ttmCharacterModeSelect'),
+
         blueName: document.getElementById('ttmBlueName'),
         redName: document.getElementById('ttmRedName'),
         bluePanelTitle: document.getElementById('ttmBluePanelTitle'),
@@ -1191,39 +1175,20 @@ Nil"></textarea></label>
         if (els.teamInputsWrap) els.teamInputsWrap.style.display = isChamp ? 'none' : 'grid';
       }
 
-      function prepareTournament(players, size) {
-        const list = players.slice(0, size);
-        state.tournament = { round: 1, current: list, next: [], matchIndex: 0, awaitingNext: false };
-        const [a, b] = list;
-        state.teams.blue.name = a;
-        state.teams.red.name = b;
-      }
-
-      function advanceTournament(winnerName) {
-        if (!state.tournament) return { done: true };
-        const t = state.tournament;
-        t.next.push(winnerName);
-        const matchesInRound = t.current.length / 2;
-
-        if (t.matchIndex + 1 < matchesInRound) {
-          t.matchIndex += 1;
-        } else {
-          if (t.next.length === 1) {
-            return { done: true, champion: t.next[0] };
-          }
-          t.current = t.next.slice();
-          t.next = [];
-          t.matchIndex = 0;
-          t.round += 1;
+      function prepareTournament(players,size){
+        const names=players.slice(0,size);
+        if(new Set(names.map(n=>n.toLowerCase())).size!==size){
+          els.setupError.textContent='Els participants han de tenir noms diferents.';
+          return false;
         }
-
-        const idx = t.matchIndex * 2;
-        state.teams.blue.name = t.current[idx];
-        state.teams.red.name = t.current[idx + 1];
-        t.awaitingNext = true;
-        return { done: false, round: t.round, blue: state.teams.blue.name, red: state.teams.red.name };
+        state.tournament=createCup(names);
+        return true;
       }
-
+      const options=sportsSetup(root,true);
+      const zone=root.querySelector('.ttm-rope-zone');
+      const info=document.createElement('div');
+      info.className='pull-info';
+      zone.append(info);
       function updateStepUi() {
         els.stepLabel.textContent = `Pas ${state.step} de 3`;
         els.steps.forEach(step => step.classList.toggle('is-active', Number(step.dataset.step) === state.step));
@@ -1236,9 +1201,9 @@ Nil"></textarea></label>
       function recalculateDuelState() {
         const blue = state.teams.blue;
         const red = state.teams.red;
-        blue.score = Math.max(0, blue.rawCorrect - red.rawCorrect);
-        red.score = Math.max(0, red.rawCorrect - blue.rawCorrect);
-        state.ropePos = Math.max(-LIMIT, Math.min(LIMIT, (red.rawCorrect - blue.rawCorrect) * 2.2));
+        blue.score = Math.max(0, blue.power - red.power);
+        red.score = Math.max(0, red.power - blue.power);
+        state.ropePos = Math.max(-LIMIT, Math.min(LIMIT, (red.power - blue.power) * LIMIT / state.leadToWin));
       }
 
       function updateHud() {
@@ -1248,7 +1213,7 @@ Nil"></textarea></label>
         els.redPanelTitle.textContent = state.teams.red.name;
         els.blueScore.textContent = state.teams.blue.score;
         els.redScore.textContent = state.teams.red.score;
-        els.timer.textContent = formatTime(state.timeLeft);
+        els.timer.textContent=state.sudden?'Desempat':formatTime(state.timeLeft);
         els.inputBlue.textContent = state.teams.blue.input || '0';
         els.inputRed.textContent = state.teams.red.input || '0';
       }
@@ -1257,7 +1222,12 @@ Nil"></textarea></label>
         const pct = 50 + (state.ropePos / LIMIT) * 45;
         const clamped = Math.min(95, Math.max(5, pct));
         els.flag.style.left = `${clamped}%`;
-
+        const {blue,red}=state.teams;
+        const danger=Math.max(blue.score,red.score)===state.leadToWin-1;
+        zone.classList.toggle('danger',danger);
+        info.textContent=state.sudden?'Mort sobtada · El primer encert guanya':
+          (danger?'En perill · '+(blue.score?red:blue).name:'Cada 3 encerts seguits, estirada doble')+
+          ' · Ratxes '+(blue.streak||0)+' / '+(red.streak||0);
         const pull = Math.max(0, Math.min(18, Math.abs(state.ropePos) * 1.7));
         const blueTowardMiddle = state.ropePos > 0 ? pull : 0;
         const redTowardMiddle = state.ropePos < 0 ? pull : 0;
@@ -1268,8 +1238,8 @@ Nil"></textarea></label>
         if (els.redPullerB) els.redPullerB.style.right = `${6 + redTowardMiddle}%`;
       }
 
-      function setQuestion(teamKey) {
-        state.teams[teamKey].current = createQuestion();
+      function setQuestion(teamKey,shared) {
+        state.teams[teamKey].current = shared || createQuestion();
         const questionEl = teamKey === 'blue' ? els.questionBlue : els.questionRed;
         const mediaEl = teamKey === 'blue' ? els.mediaBlue : els.mediaRed;
         const teamPanel = root.querySelector(`.ttm-team[data-team="${teamKey}"]`);
@@ -1295,51 +1265,55 @@ Nil"></textarea></label>
         else if (blue.score > red.score) winner = blue;
         else if (red.score > blue.score) winner = red;
 
-        const used = DURATION - state.timeLeft;
-        if (state.gameMode === 'champ' && state.tournament) {
-          const winnerName = winner?.name || (blue.rawCorrect >= red.rawCorrect ? blue.name : red.name);
-          const progress = advanceTournament(winnerName);
-          if (progress.done) {
-            els.winnerTitle.textContent = `🏆 Campió/na: ${progress.champion || winnerName}`;
-            els.winnerStats.textContent = `Campionat finalitzat · Temps duel: ${formatTime(used)}`;
-            els.restartBtn.textContent = 'Nou campionat';
-            state.tournament = null;
-          } else {
-            els.winnerTitle.textContent = `✅ Guanya ${winnerName}`;
-            els.winnerStats.textContent = `Següent eliminatòria (Ronda ${progress.round}): ${progress.blue} vs ${progress.red}`;
-            els.restartBtn.textContent = 'Següent eliminatòria';
-          }
-        } else {
-          els.restartBtn.textContent = 'Tornar a jugar';
-          if (winner) {
-            els.winnerTitle.textContent = `🏆 Guanya ${winner.name}!`;
-            els.winnerStats.textContent = `Avantatge final: +${winner.score} · Encerts blau ${blue.rawCorrect} / vermell ${red.rawCorrect} · Temps: ${formatTime(used)}`;
-          } else {
-            els.winnerTitle.textContent = '🤝 Empat!';
-            els.winnerStats.textContent = `Blau ${blue.score} · Vermell ${red.score} · Temps: ${formatTime(used)}`;
-          }
+        if(!winner){
+          state.running=state.sudden=true;
+          blue.input=red.input='';
+          setQuestion('blue');
+          setQuestion('red',blue.current);
+          updateHud(); updateRope();
+          return;
         }
-        els.result.hidden = false;
+        const side=winner===blue?'blue':'red';
+        const score=blue.power+' – '+red.power;
+        if(state.tournament) cupResult(state,els,side,score);
+        else {
+          els.restartBtn.textContent='Tornar a jugar';
+          els.winnerTitle.textContent='🏆 Guanya '+winner.name;
+          els.winnerStats.textContent='Força '+score+' · Encerts '+blue.rawCorrect+' – '+red.rawCorrect+' · '+formatTime(DURATION-state.timeLeft);
+        }
+        zone.querySelectorAll('.ttm-tugger--'+(winner===blue?'right':'left')).forEach(el=>el.classList.add('fallen'));
+        state.resultDelay=setTimeout(()=>els.result.hidden=false,950);
       }
 
       function handleAnswer(teamKey) {
         if (!state.running) return;
         const team = state.teams[teamKey];
-        const value = Number(team.input || '');
+        if(String(team.input).trim()==='')return;
+        const value=Number(team.input);
         const ok = Number.isFinite(value) && value === team.current.answer;
 
-        if (ok) team.rawCorrect += 1;
+        if(ok){
+          team.rawCorrect++;
+          team.streak++;
+          team.power+=team.streak%3===0?2:1;
+        }else team.streak=0;
 
         recalculateDuelState();
         team.input = '';
-        setQuestion(teamKey);
+        if(!state.sudden)setQuestion(teamKey);
         updateHud();
         updateRope();
-        if (state.teams.blue.score >= state.leadToWin || state.teams.red.score >= state.leadToWin || Math.abs(state.ropePos) >= LIMIT) endGame();
+        if ((state.sudden && ok) || state.teams.blue.score >= state.leadToWin || state.teams.red.score >= state.leadToWin || Math.abs(state.ropePos) >= LIMIT) endGame();
       }
 
       function startGame() {
-        state.running = true;
+        if(state.tournament) [state.teams.blue.name,state.teams.red.name]=state.tournament.pair;
+        root.querySelector('.cup-board')?.remove();
+        clearTimeout(state.resultDelay);
+        state.sudden=false;
+        for(const t of Object.values(state.teams))t.power=t.streak=0;
+        dressPullers(root,options);
+        state.running=true;
         state.timeLeft = DURATION;
         state.ropePos = 0;
         state.teams.blue.score = 0;
@@ -1414,7 +1388,7 @@ Nil"></textarea></label>
         if (!container) return;
 
         const current = state.teams[teamKey].current;
-        const hasChoices = state.moduleId === 'cat-morf' && Array.isArray(current?.rawOptions) && current.rawOptions.length;
+        const hasChoices = Array.isArray(current?.rawOptions) && current.rawOptions.length;
 
         if (hasChoices) {
           container.classList.add('is-choices');
@@ -1450,12 +1424,7 @@ Nil"></textarea></label>
         });
       }
 
-      if (els.characterModeSelect) {
-        els.characterModeSelect.addEventListener('change', () => {
-          state.characterMode = els.characterModeSelect.value || 'auto';
-          window.initTuggerSprites?.();
-        });
-      }
+
 
       els.modeButtons.forEach((btn) => btn.addEventListener('click', () => {
         state.gameMode = btn.dataset.mode === 'champ' ? 'champ' : 'duel';
@@ -1508,13 +1477,13 @@ Nil"></textarea></label>
             els.setupError.textContent = `Calen ${state.bracketSize} participants per al campionat.`;
             return;
           }
-          prepareTournament(lines, state.bracketSize);
+          if(!prepareTournament(lines,state.bracketSize)) return;
           startGame();
           return;
         }
 
-        const blue = (els.blueNameInput.value || '').trim() || 'Equip blau';
-        const red = (els.redNameInput.value || '').trim() || 'Equip vermell';
+        const blue = (els.blueNameInput.value || '').trim() || 'Equip 1';
+        const red = (els.redNameInput.value || '').trim() || 'Equip 2';
         if (blue.toLowerCase() === red.toLowerCase()) {
           els.setupError.textContent = 'Els equips han de tenir noms diferents.';
           return;
@@ -1547,6 +1516,7 @@ Nil"></textarea></label>
 
       els.exitBtn?.addEventListener('click', () => {
         clearInterval(state.timerId);
+        clearTimeout(state.resultDelay);
         state.running = false;
         state.step = 1;
         state.timeLeft = DURATION;
@@ -1566,7 +1536,7 @@ Nil"></textarea></label>
       updateStepUi();
       updateHud();
       updateRope();
-      window.initTuggerSprites?.();
+
     })();
   </script>
 
@@ -1699,6 +1669,8 @@ Nil"></textarea></label>
       function applyChipColors() {
         const blueTheme = getChipTheme('blue');
         const redTheme = getChipTheme('red');
+        root.querySelector('.ttm-team-head--blue').style.background=blueTheme.fill;
+        root.querySelector('.ttm-team-head--red').style.background=redTheme.fill;
         if (els.chipBlue) {
           els.chipBlue.style.background = blueTheme.fill;
           els.chipBlue.style.borderColor = blueTheme.border;
@@ -1804,7 +1776,7 @@ Nil"></textarea></label>
         els.redScore.textContent = String(state.teams.red.score);
         els.inputBlue.textContent = state.teams.blue.input || '0';
         els.inputRed.textContent = state.teams.red.input || '0';
-        els.timer.textContent = formatTime(Math.max(0, state.timeLeft));
+        els.timer.textContent=state.penalties?'Penals':options.mode.value==='clock'?formatTime(state.timeLeft):options.mode.value==='gold'?'1r gol':'A 2 gols';
         updatePenaltyUi();
       }
 
@@ -1829,6 +1801,7 @@ Nil"></textarea></label>
       }
 
       function getShotMultiplier(teamKey) {
+        if(state.penalties)return 1;
         const streak = state.teams[teamKey].streak;
         if (streak >= 3) return 1.2;
         if (streak >= 2) return 1.1;
@@ -1837,17 +1810,21 @@ Nil"></textarea></label>
 
       function renderShotState() {
         consumeQueuedShotIfPossible();
-        const canBlue = state.running && state.shooter === 'blue';
-        const canRed = state.running && state.shooter === 'red';
-        els.chipBlue.classList.toggle('is-active-shot', canBlue);
-        els.chipRed.classList.toggle('is-active-shot', canRed);
-        if (!state.running) return;
+        pitch.highlight(state.shooter);
+        if(!state.running)return;
+        const p=state.penalties;
+        if(p){
+          els.turnHint.textContent='Penals '+p.blue+' – '+p.red+' · '+state.teams[p.side].name+
+            (state.shooter?(p.side==='blue'?' · Xuta →':' · Xuta ←'):' · Tir en curs');
+          return;
+        }
+        const canBlue=state.shooter==='blue',canRed=state.shooter==='red';
         if (canBlue) {
           const boost = Math.round((getShotMultiplier('blue') - 1) * 100);
-          els.turnHint.textContent = `${state.teams.blue.name}: arrossega la xapa ${getChipTheme('blue').label} per xutar${boost ? ` (+${boost}% potència)` : ''}.`;
+          els.turnHint.textContent = `${state.teams.blue.name}: arrossega enrere una xapa ${getChipTheme('blue').label} per xutar${boost ? ` (+${boost}% potència)` : ''}.`;
         } else if (canRed) {
           const boost = Math.round((getShotMultiplier('red') - 1) * 100);
-          els.turnHint.textContent = `${state.teams.red.name}: arrossega la xapa ${getChipTheme('red').label} per xutar${boost ? ` (+${boost}% potència)` : ''}.`;
+          els.turnHint.textContent = `${state.teams.red.name}: arrossega enrere una xapa ${getChipTheme('red').label} per xutar${boost ? ` (+${boost}% potència)` : ''}.`;
         } else {
           const blockedBlue = isTeamBlocked('blue');
           const blockedRed = isTeamBlocked('red');
@@ -1857,25 +1834,13 @@ Nil"></textarea></label>
       }
 
       function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
-      function refreshFieldSize() {
-        const rect = els.field.getBoundingClientRect();
-        state.field.w = Math.max(320, rect.width || 320);
-        state.field.h = Math.max(240, rect.height || 240);
+      function resetField(){
+        hideAimPreview();
+        state.field.w=els.field.clientWidth||400;
+        state.field.h=els.field.clientHeight||410;
+        pitch.reset(state.penalties?.side);
+        pitch.highlight(state.shooter);
       }
-      function resetField() {
-        refreshFieldSize();
-        const { w, h } = state.field;
-        Object.assign(state.field.ball, { x: w / 2, y: h / 2, vx: 0, vy: 0 });
-        Object.assign(state.field.blue, { x: w * 0.24, y: h / 2, vx: 0, vy: 0 });
-        Object.assign(state.field.red, { x: w * 0.76, y: h / 2, vx: 0, vy: 0 });
-        state.field.trail = [];
-        renderField();
-      }
-      function renderField() {
-        const apply = (el, obj) => { if (el) { el.style.left = `${obj.x}px`; el.style.top = `${obj.y}px`; } };
-        apply(els.ball, state.field.ball); apply(els.chipBlue, state.field.blue); apply(els.chipRed, state.field.red);
-      }
-
       function hideAimPreview() {
         if (els.aimLine) els.aimLine.style.opacity = '0';
         if (els.powerRing) {
@@ -1885,7 +1850,7 @@ Nil"></textarea></label>
       }
 
       function updateAimPreview(teamKey, startX, startY, currentX, currentY) {
-        const chip = state.field[teamKey];
+        const chip=state.drag.chip;
         const dx = startX - currentX;
         const dy = startY - currentY;
         const pull = Math.hypot(dx, dy);
@@ -1909,61 +1874,64 @@ Nil"></textarea></label>
         }
       }
 
-      function bounce(obj) {
-        const { w, h } = state.field;
-        obj.x = clamp(obj.x, obj.r, w - obj.r);
-        obj.y = clamp(obj.y, obj.r, h - obj.r);
-        if (obj.x <= obj.r || obj.x >= w - obj.r) obj.vx *= -0.75;
-        if (obj.y <= obj.r || obj.y >= h - obj.r) obj.vy *= -0.75;
-      }
-      function collideChipBall(chip) {
-        const ball = state.field.ball;
-        const dx = ball.x - chip.x, dy = ball.y - chip.y;
-        const dist = Math.hypot(dx, dy) || 0.0001;
-        const minDist = ball.r + chip.r;
-        if (dist >= minDist) return;
-        const nx = dx / dist, ny = dy / dist;
-        const overlap = minDist - dist;
-        ball.x += nx * overlap; ball.y += ny * overlap;
-        const rel = (ball.vx - chip.vx) * nx + (ball.vy - chip.vy) * ny;
-        if (rel < 0) {
-          const impulse = -rel * 1.1;
-          ball.vx += nx * impulse; ball.vy += ny * impulse;
-          chip.vx -= nx * impulse * 0.45; chip.vy -= ny * impulse * 0.45;
+      function nextPenalty(goal){
+        // No argument starts the shootout. A null result is a missed kick.
+        const p=state.penalties;
+        if(goal!==undefined){
+          if(goal===p.side)p[p.side]++;
+          p.shots++;
+          if(p.shots>=6 && p.shots%2===0 && p.blue!==p.red){
+            endGame(p.blue>p.red?'blue':'red','penalties');
+            return;
+          }
+          p.side=otherTeam(p.side);
         }
+        p.deadline=0;
+        state.shooter=p.side;
+        resetField(); updateHud(); renderShotState();
       }
-
-      function checkGoal() {
-        const { ball, h, w } = state.field;
-        const top = h * 0.34, bottom = h * 0.66;
-        if (ball.y < top || ball.y > bottom) return null;
-        if (ball.x - ball.r <= 0) return 'red';
-        if (ball.x + ball.r >= w) return 'blue';
-        return null;
+      function finishClock(){
+        clearInterval(state.timerId);
+        const {blue,red}=state.teams;
+        if(blue.score!==red.score)return endGame(blue.score>red.score?'blue':'red','time');
+        state.shotQueue=[];
+        state.penalties={side:'blue',shots:0,blue:0,red:0,deadline:0};
+        root.classList.add('shootout');
+        nextPenalty();
       }
-
-      function stepPhysics() {
-        if (!state.running) return;
-        const objs = [state.field.blue, state.field.red, state.field.ball];
-        objs.forEach((o) => { o.x += o.vx; o.y += o.vy; o.vx *= 0.985; o.vy *= 0.985; if (Math.abs(o.vx) < 0.02) o.vx = 0; if (Math.abs(o.vy) < 0.02) o.vy = 0; bounce(o); });
-        collideChipBall(state.field.blue); collideChipBall(state.field.red);
-        state.field.trail.push({ x: state.field.ball.x, y: state.field.ball.y });
-        if (state.field.trail.length > 180) state.field.trail.shift();
-        const scorer = checkGoal();
-        renderField();
-        if (scorer) endGame(scorer, 'goal');
+      function scored(side){
+        const goals=++state.teams[side].score;
+        updateHud();
+        if(options.mode.value==='gold'||(options.mode.value==='best'&&goals===2)){
+          endGame(side,'goal');
+          return;
+        }
+        state.shooter=null;
+        resetField(); renderShotState();
       }
-
-      function tick() {
-        stepPhysics();
-        updatePenaltyUi();
-        if (!state.shooter) renderShotState();
-        state.frameId = requestAnimationFrame(tick);
+      let lastFrame=0;
+      function tick(now){
+        if(state.running){
+          const goal=pitch.step(clamp((now-lastFrame)*.06,.1,2));
+          const {trail,ball}=state.field;
+          trail.push({x:ball.x,y:ball.y});
+          if(trail.length>180)trail.shift();
+          pitch.render();
+          const p=state.penalties;
+          if(p){
+            if(p.deadline && (goal||now>=p.deadline))nextPenalty(goal);
+          }else if(goal)scored(goal);
+          else{
+            updatePenaltyUi();
+            if(!state.shooter)renderShotState();
+          }
+        }
+        lastFrame=now;
+        state.frameId=requestAnimationFrame(tick);
       }
-
       function parseAnswer(v) { return String(v ?? '').replace(/\s+/g, '').replace(',', '.').toLowerCase(); }
       function handleAnswer(teamKey) {
-        if (!state.running) return;
+        if(!state.running||state.penalties||state.shooter)return;
         const t = state.teams[teamKey];
         const expected = parseAnswer(t.current?.a);
         const got = parseAnswer(t.input);
@@ -2021,37 +1989,30 @@ Nil"></textarea></label>
         buildKeypad(teamKey, container);
       }
 
-      function prepareTournament(players, size) {
-        const pool = players.slice(0, size);
-        state.tournament = { round: 1, queue: pool, winners: [], awaitingNext: false };
-      }
-      function setupMatchNames() {
-        if (state.gameMode !== 'champ' || !state.tournament) return true;
-        const t = state.tournament;
-        if (t.queue.length < 2) return false;
-        state.teams.blue.name = t.queue.shift();
-        state.teams.red.name = t.queue.shift();
+      function prepareTournament(players,size){
+        const names=players.slice(0,size);
+        if(new Set(names.map(n=>n.toLowerCase())).size!==size){
+          els.setupError.textContent='Els participants han de tenir noms diferents.';
+          return false;
+        }
+        state.tournament=createCup(names);
         return true;
       }
-      function advanceTournament(winnerName) {
-        const t = state.tournament;
-        if (!t) return { finished: true, champion: winnerName };
-        t.winners.push(winnerName);
-        if (t.queue.length >= 2) return { finished: false, next: true };
-        if (t.winners.length === 1) return { finished: true, champion: t.winners[0] };
-        t.queue = t.winners.slice();
-        t.winners = [];
-        t.round += 1;
-        return { finished: false, next: true };
+      const options=sportsSetup(root,false);
+      const pitch=createPitch(state,els,options,setupChipDrag);
+      function clearShootout(){
+        state.penalties=null;
+        root.classList.remove('shootout');
       }
-
       function startGame() {
         clearInterval(state.timerId);
         clearTimeout(state.replay.timeoutId);
-        if (!setupMatchNames()) return;
+        if(state.tournament) [state.teams.blue.name,state.teams.red.name]=state.tournament.pair;
+        root.querySelector('.cup-board')?.remove();
+        clearShootout();
         state.running = true;
         state.replay.active = false;
-        state.timeLeft = DURATION;
+        state.timeLeft=Number(options.duration.value);
         state.shooter = null;
         state.drag = null;
         state.shotQueue = [];
@@ -2065,14 +2026,10 @@ Nil"></textarea></label>
         els.modal.hidden = true; els.result.hidden = true;
         setQuestion('blue'); setQuestion('red');
         resetField(); updateHud(); renderShotState();
-        state.timerId = setInterval(() => {
-          if (!state.running) return;
-          state.timeLeft -= 1; updateHud();
-          if (state.timeLeft <= 0) {
-            const winner = state.teams.blue.rawCorrect === state.teams.red.rawCorrect ? null : (state.teams.blue.rawCorrect > state.teams.red.rawCorrect ? 'blue' : 'red');
-            endGame(winner, 'time');
-          }
-        }, 1000);
+        if(options.mode.value==='clock')state.timerId=setInterval(()=>{
+          state.timeLeft--; updateHud();
+          if(state.timeLeft<=0)finishClock();
+        },1000);
       }
 
       function showGoalReplay() {
@@ -2104,69 +2061,46 @@ Nil"></textarea></label>
         state.replay.active = false;
         clearInterval(state.timerId);
         state.shooter = null;
-        let winnerName = 'Empat';
-        if (winnerTeam && state.teams[winnerTeam]) {
-          state.teams[winnerTeam].score = 1;
-          winnerName = state.teams[winnerTeam].name;
+        state.drag=null;
+        hideAimPreview(); updateHud(); renderShotState();
+        const p=state.penalties;
+        const score=state.teams.blue.score+' – '+state.teams.red.score+(p?' · Penals '+p.blue+' – '+p.red:'');
+        if(state.tournament)cupResult(state,els,winnerTeam,score);
+        else{
+          els.winnerTitle.textContent='🏆 Guanya '+state.teams[winnerTeam].name;
+          els.winnerStats.textContent=score;
+          els.restartBtn.textContent='Tornar a jugar';
         }
-        updateHud(); renderShotState();
-
-        if (state.gameMode === 'champ' && winnerTeam) {
-          const progress = advanceTournament(winnerName);
-          if (progress.finished) {
-            els.winnerTitle.textContent = `Campió/na: ${progress.champion}`;
-            els.winnerStats.textContent = `Campionat completat en mode eliminatòries.`;
-            els.restartBtn.textContent = 'Nou campionat';
-            state.tournament = null;
-          } else {
-            state.tournament.awaitingNext = true;
-            els.winnerTitle.textContent = `Guanya ${winnerName}`;
-            els.winnerStats.textContent = 'Preparats per a la següent eliminatòria.';
-            els.restartBtn.textContent = 'Següent eliminatòria';
-          }
-        } else {
-          els.winnerTitle.textContent = winnerTeam ? `Gol de ${winnerName}!` : 'Temps esgotat';
-          els.winnerStats.textContent = reason === 'goal' ? 'Replay completat · partida acabada al primer gol.' : 'S ha acabat el temps de joc.';
-          els.restartBtn.textContent = 'Tornar a jugar';
-        }
-        els.result.hidden = false;
+        els.result.hidden=false;
       }
 
-      function setupChipDrag(teamKey, chipEl) {
-        chipEl.addEventListener('pointerdown', (ev) => {
+      function setupChipDrag(side,el,chip=state.field[side]){
+        el.addEventListener('pointerdown',ev=>{
+          if(!state.running||state.shooter!==side||state.drag)return;
           ev.preventDefault();
-          if (!state.running || state.shooter !== teamKey) return;
-          const chip = state.field[teamKey];
-          state.drag = { teamKey, startX: ev.clientX, startY: ev.clientY, chipStartX: chip.x, chipStartY: chip.y, pointerId: ev.pointerId };
-          chipEl.setPointerCapture(ev.pointerId);
-          updateAimPreview(teamKey, ev.clientX, ev.clientY, ev.clientX, ev.clientY);
+          el.setPointerCapture(ev.pointerId);
+          state.drag={chip,id:ev.pointerId,startX:ev.clientX,startY:ev.clientY};
         });
-        chipEl.addEventListener('pointermove', (ev) => {
-          if (!state.drag || state.drag.teamKey !== teamKey) return;
-          ev.preventDefault();
-          const chip = state.field[teamKey];
-          const dx = ev.clientX - state.drag.startX, dy = ev.clientY - state.drag.startY;
-          chip.x = clamp(state.drag.chipStartX + dx, chip.r, state.field.w - chip.r);
-          chip.y = clamp(state.drag.chipStartY + dy, chip.r, state.field.h - chip.r);
-          renderField();
-          updateAimPreview(teamKey, state.drag.startX, state.drag.startY, ev.clientX, ev.clientY);
+        el.addEventListener('pointermove',ev=>{
+          const d=state.drag;
+          if(d?.id===ev.pointerId)updateAimPreview(side,d.startX,d.startY,ev.clientX,ev.clientY);
         });
-        chipEl.addEventListener('pointerup', (ev) => {
-          if (!state.drag || state.drag.teamKey !== teamKey) return;
-          ev.preventDefault();
-          const chip = state.field[teamKey];
-          const multiplier = getShotMultiplier(teamKey);
-          const base = 0.16 * multiplier;
-          chip.vx = clamp((state.drag.startX - ev.clientX) * base, -16, 16);
-          chip.vy = clamp((state.drag.startY - ev.clientY) * base, -16, 16);
+        function release(ev){
+          const d=state.drag;
+          if(d?.id!==ev.pointerId)return;
+          state.drag=null;
           hideAimPreview();
-          state.drag = null;
-          state.shooter = null;
+          const dx=d.startX-ev.clientX,dy=d.startY-ev.clientY;
+          const distance=Math.hypot(dx,dy);
+          if(!state.running||ev.type!=='pointerup'||distance<4)return;
+          const factor=Math.min(distance*.16,16)*getShotMultiplier(side)/distance;
+          chip.vx=dx*factor; chip.vy=dy*factor;
+          if(state.penalties)state.penalties.deadline=performance.now()+2400;
+          state.shooter=null;
           renderShotState();
-        });
-        chipEl.addEventListener('pointercancel', (ev) => { ev.preventDefault(); state.drag = null; hideAimPreview(); });
+        }
+        for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,release);
       }
-
       els.moduleSelect?.addEventListener('change', () => {
         state.moduleId = els.moduleSelect.value || 'arith';
         state.moduleMeta = getRegisteredModules().find((m) => m.id === state.moduleId) || null;
@@ -2181,6 +2115,7 @@ Nil"></textarea></label>
         state.moduleId = 'arith';
         state.difficulty = 'easy';
         state.gameMode = 'duel';
+        if(options.mode){ options.mode.value='gold'; options.mode.onchange(); }
         if (els.moduleSelect) els.moduleSelect.value = 'arith';
         els.levelButtons.forEach((btn) => btn.classList.toggle('is-selected', btn.dataset.level === 'easy'));
         state.step = 3;
@@ -2195,12 +2130,12 @@ Nil"></textarea></label>
           const size = Number(els.bracketSize?.value || 4); state.bracketSize = size === 8 ? 8 : 4;
           const players = (els.participantsInput.value || '').split('\n').map((v) => v.trim()).filter(Boolean);
           if (players.length < state.bracketSize) { els.setupError.textContent = `Calen ${state.bracketSize} participants per al campionat.`; return; }
-          prepareTournament(players, state.bracketSize);
+          if(!prepareTournament(players,state.bracketSize)) return;
           startGame();
           return;
         }
-        const blue = (els.blueNameInput.value || '').trim() || 'Equip blau';
-        const red = (els.redNameInput.value || '').trim() || 'Equip vermell';
+        const blue = (els.blueNameInput.value || '').trim() || 'Equip 1';
+        const red = (els.redNameInput.value || '').trim() || 'Equip 2';
         if (blue.toLowerCase() === red.toLowerCase()) { els.setupError.textContent = 'Els equips han de tenir noms diferents.'; return; }
         state.teams.blue.name = blue; state.teams.red.name = red;
         state.teams.blue.chipColor = els.blueChipColor?.value || 'blue';
@@ -2209,10 +2144,12 @@ Nil"></textarea></label>
       });
       els.restartBtn.addEventListener('click', () => {
         if (state.gameMode === 'champ' && state.tournament?.awaitingNext) { state.tournament.awaitingNext = false; startGame(); return; }
+        clearShootout();
         state.running = false; clearInterval(state.timerId); clearTimeout(state.replay.timeoutId); state.step = 1; state.timeLeft = DURATION; state.tournament = null;
         els.result.hidden = true; els.modal.hidden = false; if (els.replay) els.replay.hidden = true; hideAimPreview(); updateStepUi(); updateHud(); renderShotState(); resetField();
       });
       els.exitBtn?.addEventListener('click', () => {
+        clearShootout();
         state.running = false; clearInterval(state.timerId); clearTimeout(state.replay.timeoutId); state.step = 1; state.timeLeft = DURATION; state.tournament = null;
         els.result.hidden = true; els.modal.hidden = false; if (els.replay) els.replay.hidden = true; hideAimPreview(); updateStepUi(); updateHud(); renderShotState(); resetField();
         if (typeof leaveChallenges === 'function') leaveChallenges();
@@ -2220,7 +2157,7 @@ Nil"></textarea></label>
 
       setupChipDrag('blue', els.chipBlue);
       setupChipDrag('red', els.chipRed);
-      window.addEventListener('resize', resetField);
+        window.addEventListener('resize',()=>{if(!state.penalties?.deadline)resetField()});
 
       populateModuleOptions();
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', populateModuleOptions, { once: true });
