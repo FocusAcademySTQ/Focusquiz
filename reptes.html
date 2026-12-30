@@ -1,16 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ca">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Reptes Focus</title>
-  <meta http-equiv="refresh" content="0; url=app.html?page=challenges&embedded=1" />
-  <script src="/assets/analytics.js"></script>
-  <script>
-    window.location.replace('app.html?page=challenges&embedded=1');
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script defer src="/assets/analytics.js"></script>
+  <title>Reptes Focus · FocusQuiz</title>
+  <link rel="stylesheet" href="challenges/menu.css">
 </head>
 <body>
-  <p>Redirigint a Reptes… <a href="app.html?page=challenges&embedded=1">Continua</a></p>
+<main>
+  <header>
+    <a href="index.html"><b><i>FQ</i>FocusQuiz</b></a>
+    <nav aria-label="Navegació principal">
+      <a href="app.html">ESO</a>
+      <a href="selectivitat/">Selectivitat</a>
+      <strong aria-current="page">Reptes</strong>
+      <a href="/focusmind">FocusMind</a>
+      <a href="app.html#classSection">Aula</a>
+    </nav>
+    <a href="index.html">←　Torna a l’inici</a>
+  </header>
+  <div class="title">
+    <div>
+      <h1>Reptes Focus</h1>
+      <p>Practica pel teu compte o desafia els companys.</p>
+    </div>
+    <aside aria-label="Filtra per participants">
+      <button data-filter="all" aria-pressed="true">Tots</button>
+      <button data-filter="solo" aria-pressed="false">Individual</button>
+      <button data-filter="group" aria-pressed="false">En grup</button>
+    </aside>
+  </div>
+  <section aria-label="Jocs">
+    <a class="game" href="app.html?page=challenges&amp;embedded=1&amp;openChallenge=tug" data-mode="group">
+      <figure style="--c:#ffdb85"><img src="challenges/tug.svg" alt=""></figure>
+      <div class="copy">
+        <div class="meta"><small>DUEL · CAMPIONAT</small><small>2+ JUGADORS</small></div>
+        <h2>Joc de la corda</h2>
+        <p>Cada encert acosta la corda al teu costat. Qui guanyarà?</p>
+        <div class="play">Juga ara <b>→</b></div>
+      </div>
+    </a>
+    <a class="game" href="app.html?page=challenges&amp;embedded=1&amp;openChallenge=caps" data-mode="group">
+      <figure style="--c:#afebd4"><img src="challenges/caps.svg" alt=""></figure>
+      <div class="copy">
+        <div class="meta"><small>DUEL</small><small>2 JUGADORS</small></div>
+        <h2>Joc de les xapes</h2>
+        <p>Encerta la pregunta, apunta i fes el primer gol.</p>
+        <div class="play">Juga ara <b>→</b></div>
+      </div>
+    </a>
+    <a class="game" href="app.html?page=challenges&amp;embedded=1&amp;openChallenge=balloons" data-mode="solo">
+      <figure style="--c:#e0d4ff"><img src="challenges/balloons.svg" alt=""></figure>
+      <div class="copy">
+        <div class="meta"><small>INDIVIDUAL</small><small>1 JUGADOR</small></div>
+        <h2>Globus multiplicadors</h2>
+        <p>Fes esclatar el globus amb el resultat de cada multiplicació.</p>
+        <div class="play">Juga ara <b>→</b></div>
+      </div>
+    </a>
+  </section>
+</main>
+<script>
+  const filters = document.querySelectorAll('[data-filter]');
+  const games = document.querySelectorAll('[data-mode]');
+  for (const button of filters) {
+    button.addEventListener('click', () => {
+      const mode = button.dataset.filter;
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      games.forEach(game => game.hidden = mode !== 'all' && game.dataset.mode !== mode);
+    });
+  }
+</script>
 </body>
 </html>

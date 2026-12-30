@@ -28,16 +28,6 @@
     .challenge-chip[aria-current="true"] { background:#dfe9ff; border-color:#5d7ce8; color:#17398f; }
     .challenge-chip[disabled] { opacity: .55; }
 
-    .challenges-hero { border:1px solid #d8e0f4; border-radius:18px; background:#f8faff; padding:1rem; margin-bottom:1rem; }
-    .challenges-hero h2 { margin:0; color:#1f4ea1; }
-    .challenges-hero p { margin:.25rem 0 .85rem; }
-    .challenges-cards { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.7rem; }
-    .challenge-card { border:1px solid #ccd8f2; border-radius:14px; background:#fff; padding:.85rem; display:grid; gap:.25rem; }
-    .challenge-card .icon { font-size:1.4rem; }
-    .challenge-card h3 { margin:0; font-size:1rem; }
-    .challenge-card p { margin:0; font-size:.9rem; color:#475467; }
-    .challenge-card[data-open-challenge] { cursor:pointer; }
-    .challenge-card.is-soon { opacity:.65; }
 
 
 
@@ -159,7 +149,6 @@
 
 
     @media (max-width: 960px) {
-      .challenges-cards { grid-template-columns: 1fr; }
       .ttm-grid4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
       .ttm-grid3 { grid-template-columns: 1fr; }
       .ttm-team-inputs, .ttm-layout { grid-template-columns: 1fr; }
@@ -379,34 +368,13 @@
         <div class="row" style="align-items:center; margin-bottom:.8rem">
           <div>
             <h2 class="title" style="margin:0">Reptes</h2>
-            <p class="subtitle">Tria un repte per començar.</p>
+
           </div>
           <div class="controls">
-            <button class="btn-secondary" type="button" onclick="leaveChallenges()">← Torna</button>
+            <button class="btn-secondary" type="button" onclick="location.href='reptes.html'">← Torna als reptes</button>
           </div>
         </div>
 
-        <section class="challenges-hero" aria-label="Portada de Reptes">
-          <h2>Reptes Focus</h2>
-          <p class="subtitle">Tria un mode de joc</p>
-          <div class="challenges-cards">
-            <article class="challenge-card" role="button" tabindex="0" data-open-challenge="tug">
-              <span class="icon">🪢</span>
-              <h3>Joc de la corda</h3>
-              <p>Duel 1 vs 1 o campionat d'eliminatòries.</p>
-            </article>
-            <article class="challenge-card" role="button" tabindex="0" data-open-challenge="caps">
-              <span class="icon">⚽</span>
-              <h3>Joc de les xapes</h3>
-              <p>Resposta correcta = tir de xapa fins al primer gol.</p>
-            </article>
-            <article class="challenge-card" role="button" tabindex="0" data-open-challenge="balloons">
-              <span class="icon" aria-hidden="true">🎈</span>
-              <h3>Els globus multiplicadors</h3>
-              <p>Practica les taules i encerta tants globus com puguis.</p>
-            </article>
-          </div>
-        </section>
         <section id="challengesSection" class="panel card challenge-section" aria-labelledby="challengesTitle">
           <div class="challenge-wrap" id="ttmGame" data-challenge-panel="tug">
             <!-- Modal de configuració inicial (3 passos) -->
@@ -1485,7 +1453,7 @@ Nil"></textarea></label>
       if (els.characterModeSelect) {
         els.characterModeSelect.addEventListener('change', () => {
           state.characterMode = els.characterModeSelect.value || 'auto';
-          initTuggerSprites();
+          window.initTuggerSprites?.();
         });
       }
 
@@ -1598,7 +1566,7 @@ Nil"></textarea></label>
       updateStepUi();
       updateHud();
       updateRope();
-      initTuggerSprites();
+      window.initTuggerSprites?.();
     })();
   </script>
 
@@ -1608,24 +1576,12 @@ Nil"></textarea></label>
     (() => {
       const chips = Array.from(document.querySelectorAll('.challenge-chip[data-challenge]'));
       const panels = Array.from(document.querySelectorAll('[data-challenge-panel]'));
-      const cards = Array.from(document.querySelectorAll('.challenge-card[data-open-challenge]'));
       if (!panels.length) return;
       const activate = (id) => {
         chips.forEach((chip) => chip.setAttribute('aria-current', chip.dataset.challenge === id ? 'true' : 'false'));
         panels.forEach((panel) => { panel.hidden = panel.dataset.challengePanel !== id; });
       };
       chips.forEach((chip) => chip.addEventListener('click', () => activate(chip.dataset.challenge || 'tug')));
-      cards.forEach((card) => {
-        const open = () => {
-          const id = card.dataset.openChallenge || 'tug';
-          activate(id);
-          document.getElementById('challengesSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-        card.addEventListener('click', open);
-        card.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
-        });
-      });
       window.openChallengePanel = activate;
       activate('tug');
     })();
@@ -2290,6 +2246,7 @@ Nil"></textarea></label>
     (() => {
       const params = new URLSearchParams(window.location.search);
       if (params.get('page') === 'challenges') {
+        if (!['tug','caps','balloons'].includes(params.get('openChallenge'))) { location.replace('reptes.html'); return; }
         if (typeof showView === 'function') showView('challenges');
       }
       if (params.get('embedded') === '1') {
