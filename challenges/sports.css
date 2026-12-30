@@ -1,0 +1,64 @@
+.ttm-modal,.ttm-result{overflow:auto;align-items:safe center}
+.ttm-card,.ttm-result-card{max-height:calc(100% - 12px);overflow:auto;box-sizing:border-box}
+.kit-grid,.cup-tree,.podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.kit-grid label{display:grid;gap:4px;font-weight:650;font-size:.92rem}
+.kit-grid select,.ttm-team-inputs select{min-width:0;width:100%;padding:.55rem;border-radius:9px;border:1px solid #cbd6e5;background:white;color:#142747;font:inherit}
+.kit-grid select:disabled{opacity:.5}
+.ttm-result-card:has(.cup-board){width:min(720px,96%)}
+.cup-tree,.podium{grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;overflow-wrap:anywhere}
+.cup-tree>div{display:flex;flex-direction:column;justify-content:space-around;gap:5px}
+.cup-tree>div>div,.podium b{background:#edf2fc;border-radius:10px;padding:8px;display:grid;gap:3px}
+.cup-tree b{color:#057454}
+.podium{align-items:end}
+.podium b{padding:18px 4px;background:#dce7fa}
+.podium b:nth-child(2){padding:32px 4px;background:#ffdf80}
+.podium b:last-child{padding:10px 4px;background:#ffd3ac}
+.ttm-score,.ttm-team-head,.ttm-timer{overflow-wrap:anywhere;min-width:0}
+.ttm-tugger{width:22%;top:50%;animation:none;z-index:2;transform:translateY(-50%) scaleX(var(--dir,1));transition:left .35s,right .35s,transform .52s}
+.ttm-tugger--right{--dir:-1}
+.ttm-tugger svg{display:block;width:100%;overflow:visible}
+.torso{animation:heave .65s steps(2,end) alternate infinite}
+.b .torso{animation-delay:-.22s}
+@keyframes heave{to{transform:translate(-1px,1px)}}
+.ttm-tugger.fallen{transform:translateY(-12%) scaleX(var(--dir,1)) rotate(-82deg)}
+.fallen .torso{animation:none}
+.ttm-track{background:#834123;z-index:1;left:3%;right:3%;pointer-events:none}
+.ttm-rope{background:repeating-linear-gradient(125deg,#844121 0 3px,#c77737 4px 8px,#f5c377 9px 10px)}
+.ttm-flag{background:#ed354e;border:2px solid white;box-shadow:0 2px 6px #0003}
+.ttm-center{opacity:.5}
+.pull-info{position:absolute;bottom:5%;left:5%;width:90%;padding:10px;box-sizing:border-box;border-radius:14px;background:#ffffffea;text-align:center;font-size:.87rem;font-weight:700;color:#183150}
+.danger .pull-info{background:#a51b36;color:white}
+.danger{animation:danger .7s ease infinite alternate}
+@keyframes danger{to{box-shadow:inset 0 0 32px #fd4053}}
+.ttm-rope-zone{background:#ace6ff url('arenas.svg#beach') center/100% 100%}
+[data-scene=mountain]{background-image:url('arenas.svg#mountain')}
+[data-scene=school]{background-image:url('arenas.svg#school')}
+[data-scene=stadium]{background-image:url('arenas.svg#stadium')}
+.cap-field{isolation:isolate;border:3px solid #f1fff0;box-shadow:0 0 0 5px #175344,inset 0 0 45px #00281670;margin:18px 5px;background:radial-gradient(circle at center,transparent 0 54px,#fffc 55px 57px,transparent 58px),repeating-linear-gradient(90deg,#238752 0 10%,#309858 10% 20%)}
+.cap-field:before,.cap-field:after{content:'';position:absolute;left:0;right:0;height:15px;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/11px 8px,radial-gradient(circle,#fbb746 1px,transparent 2px) 4px 3px/13px 7px,linear-gradient(90deg,#213666,#3c4059,#892b49)}
+.cap-field:after{bottom:0}
+.cap-goal{background:repeating-linear-gradient(#fffb 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,#fffb 0 1px,#14203255 1px 5px);box-shadow:0 4px 10px #0003}
+.cap-goal:before{content:'';position:absolute;top:-35%;height:170%;width:64px;border:2px solid #fffb;border-radius:6px}
+.cap-goal--left:before{left:-6px}
+.cap-goal--right:before{right:-6px}
+.cap-chip,.keeper{box-sizing:border-box;display:grid;place-items:center;color:white;font:bold 17px sans-serif;text-shadow:0 1px 3px #0006;filter:drop-shadow(1px 4px 2px #00231688);box-shadow:inset 0 -4px 2px #0004,0 0 0 2px #fff9!important;user-select:none;z-index:1}
+.cap-chip[hidden]{display:none}
+.cap-chip.is-active-shot{outline:4px solid #ffe76d;z-index:2}
+.keeper{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:28%;pointer-events:none}
+.cap-ball{box-sizing:border-box;background:radial-gradient(circle,#172243 0 30%,white 32% 60%,#263244 62%);box-shadow:0 3px 4px #0006;border:1px solid #fff;z-index:2;pointer-events:none}
+.cap-aim-line{background:repeating-linear-gradient(90deg,#fff 0 8px,transparent 8px 13px);filter:drop-shadow(0 1px 2px #152644);z-index:4}
+.shootout .ttm-team>*:not(.ttm-team-head),.shootout .cap-status{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.torso,.danger{animation:none}.ttm-tugger{transition:none}}
+.ttm-tour-field[hidden]{display:none}
+.cap-turn{font-size:.92rem;min-height:2.7rem;display:grid;align-content:center;box-sizing:border-box}
+.cap-replay{z-index:5}
+@media(min-width:961px){
+ #capGame .ttm-titlebar{margin:0 0 10px}
+ #capGame .cap-status__team{padding:5px 8px;gap:0}
+ #capGame .cap-lock{grid-template-columns:1fr auto;align-items:center}
+ #capGame .cap-lock span{display:none}
+ #capGame .cap-field{margin:10px 5px;min-height:360px}
+}
+.ttm-card:has(.ttm-step[data-step="3"].is-active) .ttm-quick-start{display:none}
+.ttm-card .ttm-actions{position:sticky;bottom:-1rem;background:white;padding:.5rem 0;z-index:1}
+.ttm-card .ttm-error:empty{display:none}
