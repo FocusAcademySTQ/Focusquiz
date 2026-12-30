@@ -13,7 +13,9 @@
 <div class="tools"><label class="find"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="search" type="search" placeholder="Cerca matèries o temes" aria-label="Cerca una assignatura, autor o tema"></label><button id="order" onclick="alpha=!alpha;render()">Ordena A–Z ↓</button></div>
 <div class="row" id="filters"></div><div id="notice"></div><div id="grid"></div></div><footer>FocusQuiz　·　Guia de treball · El simulacre és només una mostra. El progrés es desa en aquest navegador.</footer></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="modal.close()" aria-label="Tanca">×</button></div><div id="panel"></div></dialog>
-<script src="fonts.js"></script><script src="temari.js"></script><script src="exams.js"></script><script src="algebra.js"></script><script>
+<script src="fonts.js"></script><script src="temari.js"></script><script src="exams.js"></script><script src="algebra.js"></script>
+<script src="macs.js"></script><script src="practice.js"></script>
+<script>
 let alpha=false;
 
 function toggleNav(on=!document.body.classList.contains('open')){document.body.classList.toggle('open',on);document.querySelector('.toggle').setAttribute('aria-expanded',on)}
@@ -87,8 +89,14 @@ function render(){
 }
 let lastScroll=0;
 initLibrary()
+const courseRoutes = Object.keys(macsBanks)
+const macsSessions = new Map()
 function route(){
- if(/^#algebra(-practica|-sessio)?$/.test(location.hash)){toggleNav(false);home.hidden=library.hidden=true;detail.hidden=false;detail.style.cssText=accent(macs);catalog.classList.remove("chosen");examNav.classList.remove("chosen");algebra();window.scrollTo(0,0);return}
+ const slug = location.hash.slice(1).replace(/-(practica|sessio)$/, '')
+ const block = courseRoutes.indexOf(slug)
+ if(block>=0){
+   if(!macsSessions.has(slug)) macsSessions.set(slug,createPractice(slug,macs.blocks[block][0],macsBanks[slug]()))
+   toggleNav(false);home.hidden=library.hidden=true;detail.hidden=false;detail.style.cssText=accent(macs);catalog.classList.remove("chosen");examNav.classList.remove("chosen");macsSessions.get(slug)();window.scrollTo(0,0);return}
  const isLib=location.hash==='#examens-socials'
  library.hidden=!isLib;examNav.classList.toggle('chosen',isLib)
  if(isLib){toggleNav(false);catalog.classList.remove('chosen');shortcuts.querySelectorAll('a').forEach(a=>a.classList.remove('chosen'));home.hidden=detail.hidden=true;paintExams();window.scrollTo(0,0);return}
@@ -104,7 +112,10 @@ function route(){
  const link=(name,url)=>'<a target="_blank" rel="noopener" href="'+url+'">'+name+' ↗</a>';
  detail.innerHTML='<div class="row"><button onclick="location.hash=&quot;cataleg&quot;">← Assignatures</button><small>'+groups[r.g].toUpperCase()+'</small></div><h1>'+r.name+'</h1><p id="done"></p><progress id="meter" max="'+r.blocks.length+'"></progress><aside><b>'+status+'</b><br>'+msg+' Els blocs són una síntesi de treball. La fitxa oficial i les seves actualitzacions determinen l’abast de la prova.<br>'+link('Canal Universitats',r.url)+r.docs.map(d=>link(...d)).join('')+'</aside><div class="row"><h2>Temari</h2><button id="allBlocks">Desplega-ho tot</button></div>'+r.blocks.map(([t,l],j)=>'<details '+((search.value.trim()?clean([t,...l].join(' ')).includes(clean(search.value.trim())):j===0)?'open':'')+'><summary><span>'+String(j+1).padStart(2,'0')+'</span>'+t+'</summary><ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul><label><input type="checkbox" '+(checked.has(r.id+'-'+j)?'checked':'')+'>Bloc revisat</label></details>').join('');
  if(r.id==='45')detail.querySelector('h1').insertAdjacentHTML('afterend','<a class="openExams" href="#examens-socials">Exàmens oficials i correccions · 2024–2026 →</a>')
- if(r.id==="45")detail.querySelector("details ul").insertAdjacentHTML("afterend",'<a class="openExams" href="#algebra">Àlgebra aplicada · Teoria i exercicis →</a>')
+ if(r.id==='45') detail.querySelectorAll('details ul').forEach((list,j)=>{
+   const path = '#'+courseRoutes[j]
+   list.insertAdjacentHTML('afterend',`<div class="macs-links"><a class="openExams" href="${path}">Teoria i exemples →</a><a class="openExams" href="${path}-practica">100 exercicis →</a></div>`)
+ })
  function update(){done.textContent=count(r)+' de '+r.blocks.length+' blocs revisats';meter.value=count(r)}
  update();detail.querySelectorAll('input').forEach((el,j)=>el.onchange=()=>{checked[el.checked?'add':'delete'](r.id+'-'+j);localStorage.fqTopics=JSON.stringify([...checked]);update()});
  const ds=[...detail.querySelectorAll('details')];function label(){allBlocks.textContent=ds.every(el=>el.open)?'Plega-ho tot':'Desplega-ho tot'}

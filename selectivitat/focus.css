@@ -141,7 +141,7 @@ article summary{scroll-margin:88px}#panel .pick input{flex:none}
 #alg .formula{padding:16px;border-radius:10px;font:21px/1.6 Georgia;text-align:center;white-space:pre-wrap;overflow:auto}
 #alg .mx{display:inline-grid;vertical-align:middle;border-inline:2px solid;border-radius:8px;white-space:pre;padding:2px 8px;font:18px/1.45 monospace;margin:4px;word-spacing:7px}
 #alg .go{background:var(--accent);color:white;padding:13px 20px;border-radius:9px;margin:16px 8px 16px 0}
-#alg form label,#alg input[type=number]{display:flex;align-items:center;gap:12px;border:1px solid #d5dce7;border-radius:10px;margin:8px 0;padding:13px;cursor:pointer;width:100%}
+#alg form label,#alg input[type=text]{display:flex;align-items:center;gap:12px;border:1px solid #d5dce7;border-radius:10px;margin:8px 0;padding:13px;cursor:pointer;width:100%}
 #alg form label:has(:checked){border-color:var(--accent);background:#f5f8fc}
 #alg details{margin-bottom:20px}
 #detail:has(#alg),#alg{max-width:1020px}
@@ -190,7 +190,7 @@ article summary{scroll-margin:88px}#panel .pick input{flex:none}
 #alg .problem .mx{font:26px/1.5 Georgia;word-spacing:normal}
 #alg .problem .mx i{padding:0 9px}
 .alg-card form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:24px auto 0;max-width:420px}
-#alg .alg-card input[type=number]{flex:1 1 124px;min-width:0;margin:0;font:500 18px Inter;color:inherit;cursor:text}
+#alg .alg-card input[type=text]{flex:1 1 124px;min-width:0;margin:0;font:500 18px Inter;color:inherit;cursor:text}
 .alg-card input::placeholder{font-size:15px}
 #alg .alg-card .go{white-space:nowrap;flex-shrink:0;margin:0;min-height:51px;border-radius:11px;font-size:15px}
 .alg-card .choices{flex-direction:column}
@@ -206,3 +206,6 @@ article summary{scroll-margin:88px}#panel .pick input{flex:none}
  .alg-card .problem{font-size:19px}
  .segments{margin-bottom:16px}
 }
+.macs-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+#alg .formula svg{display:block;width:min(100%,360px);margin:auto}
+#alg .problem{overflow-wrap:anywhere}
