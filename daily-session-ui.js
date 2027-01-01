@@ -33,7 +33,10 @@
   function showProfiles(){const profiles=FocusProfiles.list(localStorage);$('#profileList').innerHTML=profiles.map(p=>`<button type="button" data-profile="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`).join('');$('#profileDialog').hidden=false;$('#profileList').querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>selectProfile(b.dataset.profile));}
   function escapeHtml(v){const d=document.createElement('div');d.textContent=v;return d.innerHTML;}
   function boot(){const id=FocusProfiles.activeId(localStorage);if(!id){showProfiles();return;}selectProfile(id);}
-  function showEntry(){session=FocusDailySelector.planSession(profile);save();if(session.status==='completed')showSummary(true);else{$('#intro').hidden=false;$('#activity').hidden=true;$('#summary').hidden=true;$('#start').textContent=session.items.some(i=>i.completed)?'Reprèn la sessió':'Comença la sessió';}}
+  function showEntry(){session=FocusDailySelector.planSession(profile);save();if(session.status==='completed')showSummary(true);else{$('#intro').hidden=false;$('#activity').hidden=true;$('#summary').hidden=true;const completed=session.items.filter(i=>i.completed).length;
+    $('#entry-progress').hidden=!completed;
+    $('#entry-progress').textContent=completed+' / '+session.items.length+' activitats completades';
+    $('#start').textContent=completed?'Reprèn la sessió':'Comença la sessió';}}
   function begin(){session=FocusDailySelector.planSession(profile);save();if(session.status==='completed')return showSummary(true);$('#intro').hidden=true;$('#summary').hidden=true;$('#activity').hidden=false;renderItem();}
   function renderChoices(container,choices,selected,key){container.innerHTML='';(choices||[]).forEach(value=>{const button=document.createElement('button');button.type='button';button.className='answer-option';button.textContent=value;button.setAttribute('aria-pressed',String(value===selected));button.onclick=()=>{session.items[session.index][key]=value;container.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));save();};container.appendChild(button);});}
   function showLesson(item,lessonId,force=false){
@@ -70,5 +73,28 @@
   $('#partialSummary').onclick=()=>{save();showSummary(false);$('#resumeSession').hidden=session.status==='completed';$('#extraSession').hidden=session.status!=='completed';};$('#resumeSession').onclick=()=>{$('#summary').hidden=true;$('#activity').hidden=false;renderItem();};
   $('#extraSession').onclick=()=>{session=FocusDailySelector.planSession(profile,new Date().toISOString(),{kind:'extra'});save();$('#summary').hidden=true;$('#activity').hidden=false;renderItem();};
   $('#start').onclick=begin;$('#switchProfile').onclick=showProfiles;$('#profileForm').onsubmit=e=>{e.preventDefault();const made=FocusProfiles.create(localStorage,$('#profileName').value);if(made)selectProfile(made.id);};
-  const covered=Object.values(FocusDaily.CATALOG).filter(s=>s.coverage==='available');$('#coverage').innerHTML=`<div class="coverage"><strong>Cobertura actual</strong><p>${covered.map(s=>s.title).join(' · ')}</p><small>El diagnòstic explora nombres, àlgebra lineal, geometria plana i dades amb els continguts disponibles.</small></div>`;boot();
+  const groups=[
+    ['× ÷','Càlcul i mesures',['calculation','measurement']],
+    ['½','Fraccions',['fractions']],
+    ['%','Decimals i percentatges',['numbers','percentages']],
+    ['x²','Àlgebra, geometria i dades',['algebra','geometry','data']]
+  ];
+  const covered=Object.values(FocusDaily.CATALOG).filter(s=>s.coverage==='available');
+  for(const [icon,label,keys] of groups){
+    const details=document.createElement('details');
+    const summary=document.createElement('summary');
+    const symbol=document.createElement('b');
+    symbol.setAttribute('aria-hidden','true');
+    symbol.textContent=icon;
+    summary.append(symbol,label);
+    const list=document.createElement('ul');
+    for(const skill of covered.filter(s=>keys.includes(s.id.split('.')[0]))){
+      const item=document.createElement('li');
+      item.textContent=skill.title;
+      list.append(item);
+    }
+    details.append(summary,list);
+    $('#coverage').append(details);
+  }
+  boot();
 })();
