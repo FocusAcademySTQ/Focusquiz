@@ -1090,7 +1090,7 @@ function collectConfigValues(){
     if($('#op-minus').checked) ops.push('-');
     if($('#op-times').checked) ops.push('×');
     if($('#op-div').checked) ops.push('÷');
-    if(!ops.length){ alert('Selecciona almenys una operació.'); return null; }
+    if(!ops.length){ alert((window.FocusLanguage?.translate ?? String)('Selecciona almenys una operació.')); return null; }
     options.ops = ops;
     options.allowNeg = !!$('#allow-neg').checked;
     options.allowNegResult = !!$('#allow-neg-result').checked;
@@ -1963,6 +1963,9 @@ function renderQuestion(){
   if (keypad) keypad.innerHTML = ''; // neteja sempre
 
   const mod = MODULES.find(m => m.id === session.module);
+  for(const element of [$('#qText'),$('#qMedia'),keypad]){
+    if(element)element.translate=!['cat','esp','ang'].includes(mod?.category);
+  }
   const quizEl = document.querySelector('.quiz');
   quizEl?.classList.remove('coord-mode', 'structured-answer-mode');
   quizEl?.classList.toggle('coord-read-mode', q.type === 'coord-read');
@@ -2713,6 +2716,10 @@ function checkAnswer(){
     }
   }
 
+  if(!ok && typeof q.answer==='string' && /^(geo-|chem-|stats-)/.test(q.type)){
+    const translated=window.FocusLanguage?.translate(q.answer);
+    if(translated && translated!==q.answer)ok=normalizeSimpleText(raw)===normalizeSimpleText(translated);
+  }
   if (!ok && q.type === 'combined-operations' && q.meta?.firstStep && session.retryIndex !== session.idx) {
     session.retryIndex = session.idx;
     $('#answer').value = '';
@@ -2809,7 +2816,7 @@ function finishQuiz(timeUp){
       store.save(entry);
     } catch (err) {
       console.error('No s\'ha pogut guardar el resultat al magatzem local.', err);
-      alert('No s\'ha pogut guardar aquest examen perquè no hi ha espai lliure. Esborra alguns intents antics i torna-ho a provar.');
+      alert((window.FocusLanguage?.translate ?? String)('No s\'ha pogut guardar aquest examen perquè no hi ha espai lliure. Esborra alguns intents antics i torna-ho a provar.'));
     }
   } else {
     console.info('Sessió assignada: es desarà només al tauler del professorat, no a l\'historial local.');
@@ -3179,7 +3186,7 @@ function renderPrintableSets(){
   if (clearBtn) {
     clearBtn.disabled = false;
     clearBtn.onclick = () => {
-      if (confirm('Vols esborrar totes les fitxes guardades?')) {
+      if (confirm((window.FocusLanguage?.translate ?? String)('Vols esborrar totes les fitxes guardades?'))) {
         clearPrintableSets();
       }
     };
@@ -3803,13 +3810,13 @@ function createStudentReport(){
   const filtered = selectedResults();
 
   if (!filtered.length) {
-    alert('No hi ha dades per crear cap informe amb els filtres actuals.');
+    alert((window.FocusLanguage?.translate ?? String)('No hi ha dades per crear cap informe amb els filtres actuals.'));
     return;
   }
 
   const names = Array.from(new Set(filtered.map(item => item.name || 'Anònim')));
   if (!nameFilter && names.length > 1) {
-    alert('Escriu o selecciona un alumne al filtre abans de crear l’informe.');
+    alert((window.FocusLanguage?.translate ?? String)('Escriu o selecciona un alumne al filtre abans de crear l’informe.'));
     nameInput?.focus();
     return;
   }
@@ -3822,12 +3829,18 @@ function createStudentReport(){
 
 async function copyStudentReport(){
   if (!currentStudentReportText) return;
+  let text = currentStudentReportText;
+  const reportElement = document.querySelector('.student-report');
+  if (document.documentElement.lang === 'es' && reportElement) {
+    text = Array.from(reportElement.children)
+      .filter(el => !el.matches('.report-actions')).map(el => el.innerText).join('\n\n');
+  }
   try {
     if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(currentStudentReportText);
+      await navigator.clipboard.writeText(text);
     } else {
       const textarea = document.createElement('textarea');
-      textarea.value = currentStudentReportText;
+      textarea.value = text;
       textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
@@ -3836,10 +3849,10 @@ async function copyStudentReport(){
       document.execCommand('copy');
       textarea.remove();
     }
-    alert('Informe copiat al porta-retalls.');
+    alert((window.FocusLanguage?.translate ?? String)('Informe copiat al porta-retalls.'));
   } catch (error) {
     console.error('No s’ha pogut copiar l’informe.', error);
-    alert('No s’ha pogut copiar automàticament. Pots seleccionar el text de l’informe manualment.');
+    alert((window.FocusLanguage?.translate ?? String)('No s’ha pogut copiar automàticament. Pots seleccionar el text de l’informe manualment.'));
   }
 }
 
@@ -3849,7 +3862,7 @@ function printStudentReport(){
 
 function exportCSV(){
   const data = store.all({ scope: 'all' });
-  if(!data.length){ alert('No hi ha dades per exportar.'); return }
+  if(!data.length){ alert((window.FocusLanguage?.translate ?? String)('No hi ha dades per exportar.')); return }
   const header = ['data','alumne','modul','nivell','preguntes','correctes','puntuacio','temps_limit','temps_consumit'];
   const lines = [header.join(',')];
   data.forEach(r=>{
@@ -3863,7 +3876,7 @@ function exportCSV(){
 }
 
 function clearResults(){
-  if(confirm('Segur que vols esborrar tots els resultats d\'aquest dispositiu?')){
+  if(confirm((window.FocusLanguage?.translate ?? String)('Segur que vols esborrar tots els resultats d\'aquest dispositiu?'))){
     store.clear(); renderResults();
   }
 }

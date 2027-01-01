@@ -342,7 +342,7 @@
     } else {
       localStorage.removeItem(STORAGE_KEY);
     }
-    alert('Progrés esborrat.');
+    alert((window.FocusLanguage?.translate ?? String)('Progrés esborrat.'));
   };
 
 })();

@@ -58,7 +58,7 @@ window.FocusCatalog = (() => {
       tab.setAttribute('aria-pressed',String(!q&&active))
       let visible=false
       for(const button of section.querySelectorAll('button')){
-        button.hidden=q?!button.dataset.key.includes(q):false
+        button.hidden=q?!button.dataset.key.includes(q)&&!normalize(button.innerText+' '+button.title).includes(q):false
         if(!button.hidden)visible=true
       }
       section.hidden=!visible||(!q&&!active)
