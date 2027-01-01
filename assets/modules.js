@@ -6,7 +6,7 @@ window.FocusCatalog = (() => {
   const grid = byId('moduleGrid')
   const tabs = byId('subjects')
   const search = byId('catalog-search')
-  const menu = document.querySelector('#catalog details')
+  const menu = document.querySelector('#catalog-header details')
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   let selected = Object.hasOwn(subjects,location.hash.slice(9)) ? location.hash.slice(9) : 'math'
 
