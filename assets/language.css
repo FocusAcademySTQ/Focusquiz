@@ -1,0 +1,5 @@
+#fq-language{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));right:16px;z-index:2147483646;display:flex;gap:2px;padding:4px;background:white;border-radius:22px;border:1px solid #d5def4;box-shadow:0 3px 14px #18316c20}
+#fq-language button{display:block;width:40px;height:32px;min-height:0;margin:0;padding:0;border:none;border-radius:18px;font:700 13px system-ui;cursor:pointer;background:white;color:#193458;box-shadow:none}
+#fq-language button[aria-pressed=true]{color:white;background:#2e53dc}
+#fq-language button:focus-visible{outline:2px solid #15243b}
+@media print{#fq-language{display:none}}

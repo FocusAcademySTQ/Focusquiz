@@ -1613,7 +1613,7 @@ async function copyAssignmentLink(assignment, button) {
 }
 
 async function deleteClass(cls) {
-  if (!window.confirm(`Segur que vols eliminar la classe ${cls.class_name}? Aquesta acció esborrarà també les proves vinculades.`)) {
+  if (!window.confirm((window.FocusLanguage?.translate ?? String)(`Segur que vols eliminar la classe ${cls.class_name}? Aquesta acció esborrarà també les proves vinculades.`))) {
     return;
   }
   const client = createSupabaseClient();
@@ -1646,7 +1646,7 @@ async function closeAssignment(assignment) {
 
 async function deleteAssignment(assignment) {
   const label = getNested(assignment, ['quiz_config', 'label'], '') || assignment.module_title || 'aquesta prova';
-  if (!window.confirm(`Segur que vols eliminar ${label}? Aquesta acció esborrarà les notes vinculades.`)) {
+  if (!window.confirm((window.FocusLanguage?.translate ?? String)(`Segur que vols eliminar ${label}? Aquesta acció esborrarà les notes vinculades.`))) {
     return;
   }
   const client = createSupabaseClient();
@@ -1665,7 +1665,7 @@ async function deleteAssignment(assignment) {
 async function resetSubmission(submission) {
   const client = createSupabaseClient();
   if (!client) return;
-  if (!window.confirm(`Permetre un nou intent a ${submission.student_name}?`)) {
+  if (!window.confirm((window.FocusLanguage?.translate ?? String)(`Permetre un nou intent a ${submission.student_name}?`))) {
     return;
   }
   const { error } = await client.from('submissions').delete().eq('id', submission.id);
@@ -1681,16 +1681,16 @@ async function editSubmissionScore(submission) {
   const client = createSupabaseClient();
   if (!client) return;
   const current = submission.score !== null && submission.score !== undefined ? String(submission.score) : '';
-  const input = window.prompt(`Nova nota per a ${submission.student_name} (0-100)`, current);
+  const input = window.prompt((window.FocusLanguage?.translate ?? String)(`Nova nota per a ${submission.student_name} (0-100)`), current);
   if (input === null) return;
   const sanitized = input.replace(',', '.').trim();
   if (!sanitized) {
-    window.alert('Introdueix una nota numèrica.');
+    window.alert((window.FocusLanguage?.translate ?? String)('Introdueix una nota numèrica.'));
     return;
   }
   const numeric = Number.parseFloat(sanitized);
   if (!Number.isFinite(numeric) || numeric < 0 || numeric > 100) {
-    window.alert('La nota ha d\'estar entre 0 i 100.');
+    window.alert((window.FocusLanguage?.translate ?? String)('La nota ha d\'estar entre 0 i 100.'));
     return;
   }
   try {
@@ -1703,7 +1703,7 @@ async function editSubmissionScore(submission) {
     renderResults();
   } catch (error) {
     console.error('No s\'ha pogut actualitzar la nota', error);
-    window.alert('No s\'ha pogut guardar la nota. Torna-ho a provar.');
+    window.alert((window.FocusLanguage?.translate ?? String)('No s\'ha pogut guardar la nota. Torna-ho a provar.'));
   }
 }
 
