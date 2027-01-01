@@ -300,7 +300,7 @@ function launchAssignment(assignment) {
   const moduleId = assignment.module_id;
   const moduleInfo = resolveModuleInfo(moduleId);
   const usesLevels = moduleSupportsLevels(moduleInfo);
-  const baseUrl = new URL('app.html', window.location.href);
+  const baseUrl = new URL(moduleId.startsWith('p4-') ? 'primaria/' : 'app.html', window.location.href);
   const params = new URLSearchParams();
   params.set('module', moduleId);
   params.set('assignment', assignment.id);
@@ -331,7 +331,7 @@ function launchAssignment(assignment) {
     }
   }
   baseUrl.search = params.toString();
-  baseUrl.hash = '';
+  baseUrl.hash = moduleId.startsWith('p4-') ? '4' : '';
   window.location.href = baseUrl.toString();
 }
 

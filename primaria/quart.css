@@ -1,0 +1,32 @@
+#four,#course{width:min(1120px,96%);margin:14px auto;color:#102659}
+#four{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#four:empty{display:none}
+#course{background:#fff;border-radius:26px;box-shadow:0 12px 38px #1833721c;overflow:hidden}
+#course .sea{padding:24px;color:white;background:linear-gradient(90deg,#0b367c 20%,#1050a2da 53%,#18366492),url(4.webp) center 13%/100% auto}
+#course h1{font-size:clamp(24px,3vw,40px);margin:10px 0}
+#course .inner{padding:clamp(14px,3vw,32px)}
+#course p{white-space:pre-line;line-height:1.55;font-weight:500;font-size:18px}
+#course button{margin:4px;padding:12px 16px}
+#course .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+#course .grid button{text-align:left;font-size:18px;border-radius:18px;white-space:pre-line;background:#eff6ff;min-height:110px;border-bottom:4px solid #bdd6ff;line-height:1.55}
+#course .grid button:nth-child(3n+2){background:#e2fbf2;border-color:#a6e2d1}
+#course .grid button:nth-child(3n){background:#fff5d6;border-color:#f8df99}
+#course .grid button:hover{color:#08236a;transform:translateY(-2px);outline:2px solid #3b72cc}
+#course .task{max-width:800px;margin:auto;text-align:center}
+#course .task h2{white-space:pre-line;font-size:clamp(20px,3vw,28px)}
+#course .answer{background:#185ad6;color:white;font-size:19px}
+#course .answer:disabled{background:#933450}
+#course .box{padding:16px;background:#eff7ff;border-radius:16px;white-space:pre-line;line-height:1.55;margin:10px 0}
+#course textarea{width:100%;padding:16px;font:inherit;border-radius:15px}
+#course canvas{display:block;width:min(100%,550px);border:2px dashed #9fb3d9;touch-action:none;background:white}
+#course .slice{border-radius:8px;margin:0;padding:14px 6px;min-width:28px}
+#course .slice.on{background:#ffcf32;color:#112255}
+#course .sea button{color:#123!important;background:white}
+#course .sea span{display:inline-block;margin-left:12px}
+#course progress{width:100%}
+#course details{padding:12px;border-bottom:1px solid #ddd}
+#course summary{cursor:pointer}
+#four button{padding:8px 12px}
+#course .sea{background:linear-gradient(110deg,#09336e,#1053b5 63%,#00849c);position:relative;isolation:isolate}
+#course .sea:after{content:'';position:absolute;inset:0 0 0 auto;width:230px;background:url(4.webp) 0% 99%/370% auto;mask-image:linear-gradient(90deg,transparent,#000 38%);z-index:-1}
+@media(max-width:680px){#course .sea:after{opacity:.23;width:165px}}

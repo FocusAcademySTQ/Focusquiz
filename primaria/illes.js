@@ -21,6 +21,7 @@ grades.forEach((g,i)=>{
  nav.append(link)
 })
 function render(){
+ window.quart?.close()
  const i = /^[1-6]$/.test(location.hash.slice(1)) ? Number(location.hash.slice(1))-1 : 0
  dialog.close()
  document.querySelector("footer").textContent=""
@@ -38,13 +39,14 @@ function render(){
    b.style.left=x+'%'
    b.style.top=y+'%'
    b.setAttribute('aria-label',labels[j])
-   b.onclick=()=>openActivity(i,j)
+   b.onclick=()=>i===3&&j<5?window.quart?.subject(j):openActivity(i,j)
    map.append(b)
  })
  page=-1
  world.hidden=true
  map.hidden=false
  grade=i
+ window.quart?.mount()
  refresh()
 }
 const world=document.querySelector('#world')
@@ -159,6 +161,7 @@ function openActivity(i,j,done){
 const shop=[['🧢',120],['👒',150],['🎩',200],['🧣',90],['🎒',180],['🥾',160],['👑',250]]
 const cards=['🦌 Cérvol','🌊 Cascada','🏔️ Cim','🌸 Cirerer','🐦 Blauet','🍄 Bolet','🦋 Papallona','🌲 Bosc','🍂 Fulla','🦔 Eriçó','🌙 Lluna','🌳 Roure']
 function show(k,message=''){
+ window.quart?.close()
  if(page!==k) window.scrollTo(0,0)
  calendar()
  page=k
