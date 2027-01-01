@@ -104,3 +104,31 @@ body:has(#view-config:not(.hidden)) main.wrap{max-width:1216px;width:94%;padding
  #catalog-header .catalog-head{gap:10px}
  #catalog-header summary{max-width:clamp(54px,calc(94vw - 250px),110px)}
 }
+#catalog .study{margin:-6px 0 28px;background:white;border:1px solid #dfe5ef;border-radius:20px;overflow:hidden}
+.study-row,.study-grid{display:flex;gap:24px;padding:22px 26px}
+.study-row>div,.study-grid>div{flex:1;min-width:0}
+.study-row>div+div{border-left:1px solid #dfe5ef;padding-left:22px}
+.study small{color:#596985;font-weight:550;font-size:13px}
+.study-row strong{float:right;color:#244ed8}
+.study-row span{display:block;font-size:14px;margin:6px 0;font-weight:650}
+.study progress{display:block;width:100%;height:9px;appearance:none;border:0;border-radius:10px;overflow:hidden}
+.study progress::-webkit-progress-bar{background:#e8edfb}
+.study progress::-webkit-progress-value{background:#325feb;border-radius:8px}
+#week-bar{margin-top:22px}
+#challenge-bar::-webkit-progress-value{background:#138164}
+#catalog .study-row button{display:block;color:#264fd3;font-weight:750;margin:8px 0 2px;text-align:left}
+#catalog .study summary{padding:13px 26px;background:#edf2ff;color:#2547ae;font-size:14px;font-weight:650;list-style:inside disclosure-closed}
+#catalog .study details[open] summary{list-style-type:disclosure-open}
+.study-month,#catalog #study-levels button{display:flex;align-items:center;justify-content:space-between}
+#catalog .study-month button{width:44px;text-align:center;padding:4px;font-size:24px;color:#2453d8}
+#catalog .study button:disabled{color:#427261;cursor:default}
+#month-days{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:5px;text-align:center;margin:10px 0}
+#month-days>*{width:30px;line-height:30px;border-radius:50%;font-size:13px}
+#month-days .studied{background:#c9f4e3;color:#07543a;font-weight:750}
+#month-days [aria-current]{outline:2px solid #305bec}
+#catalog #study-levels button{padding:12px 4px;gap:12px;border-radius:0;border-bottom:1px solid #e6ecf6}
+#study-levels strong{margin-left:auto;color:#3157dc;font-size:14px}
+#study-levels small{text-align:right;width:54px}
+#study-levels{margin-bottom:14px}
+@media(max-width:900px){.study-row{display:grid;grid-template-columns:1fr 1fr}.study-row>div+div{padding:0;border:0}.study-grid{flex-direction:column}}
+@media(max-width:540px){.study-row,.study-grid{padding:16px;gap:16px}.study-row strong{display:block;float:none;margin-top:5px}#week-bar{margin-top:9px}.study-row small{font-size:12px}#month-days{gap:2px}}

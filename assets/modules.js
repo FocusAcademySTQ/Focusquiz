@@ -10,45 +10,98 @@ window.FocusCatalog = (() => {
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   let selected = Object.hasOwn(subjects,location.hash.slice(9)) ? location.hash.slice(9) : 'math'
 
+  let catalogue=[],openModule,monthOffset=0,student
   function refreshWeek(){
-    const dates = new Set()
-    const madrid = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'})
-    const today = madrid.format(new Date())
-    const date = new Date(today+'T12:00:00Z')
-    const offset = n => new Date(date.getTime()+n*86400000).toISOString().slice(0,10)
-    const monday = -((date.getUTCDay()+6)%7)
+    if(!catalogue.length)return
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date())
+    let profile,results=[]
     try {
-      const id = localStorage.getItem('lastStudent')
-      byId('profile-name').textContent = id || 'Alumne'
-      const profile = id && JSON.parse(localStorage.getItem(FocusProfiles.DATA)||'{}')[id]
-      for(const subject of [profile,profile?.subjects?.catalan]){
-        for(const session of subject?.dailySessions || []){
-          if(session.status!=='completed')continue
-          const finished = Date.parse(session.completedAt)
-          dates.add(Number.isFinite(finished) ? madrid.format(finished) : session.day)
-        }
-      }
-    } catch { /* The catalogue also works without stored sessions. */ }
-    const done = dates.has(today)
-    let streak = 0
-    while(dates.has(offset((done?0:-1)-streak)))streak++
-    byId('daily-count').textContent = '⚡ '+(streak===1?'1 dia seguit':streak+' dies seguits')
-    byId('daily-tip').textContent = done?'Ja has practicat avui. Demà, un dia més!':
-      streak?'Tria una sessió i suma un altre dia de pràctica.':'Tria una sessió per començar la ratxa.'
+      const id=localStorage.getItem('lastStudent')
+      if(student!==id)monthOffset=0
+      student=id
+      byId('profile-name').textContent=id||'Alumne'
+      profile=id&&JSON.parse(localStorage.getItem(FocusProfiles.DATA)||'{}')[id]
+      if(id)results=store.all({user:id})
+    } catch { /* Catalogue remains available without storage. */ }
+    const plan=studyPlan(profile,results,catalogue,today)
+    const {dates,streak,days,challenge,review,mission,pending,finished}=plan
+    const date=new Date(today+'T12:00:00Z')
+    const offset=n=>new Date(+date+n*86400000).toISOString().slice(0,10)
+    const monday=-((date.getUTCDay()+6)%7)
+    byId('daily-count').textContent='⚡ '+(streak===1?'1 dia seguit':streak+' dies seguits')
+    byId('daily-tip').textContent=days>=4?'Objectiu setmanal assolit!':'Completa una sessió diària en 4 dies diferents.'
     const week=byId('daily-days')
     week.replaceChildren()
     const labels=['Dl','Dt','Dc','Dj','Dv','Ds','Dg']
     labels.forEach((label,i)=>{
       const day=offset(monday+i)
       const el=document.createElement('span')
-      const completed=dates.has(day)
-      el.classList.toggle('completed',completed)
+      el.classList.toggle('completed',dates.has(day))
       if(day===today)el.setAttribute('aria-current','date')
-      el.title=day+(completed?' · Sessió completada':'')
-      el.innerHTML=label+'<b>'+(completed?'✓':day===today?streak+1:'·')+'</b>'
+      el.title=day
+      el.innerHTML=label+'<b>'+(dates.has(day)?'✓':day===today?'•':'·')+'</b>'
       week.append(el)
     })
+    document.querySelectorAll('#catalog .daily-card').forEach((a,i)=>{
+      a.querySelector('span').textContent=finished[i]?'Completada ✓':pending[i]?'Continua →':'Comença →'
+    })
+    const daily=byId('mission-start')
+    daily.textContent=mission===undefined?'Missions completades ✓':mission?'Català →':'Matemàtiques →'
+    daily.disabled=mission===undefined
+    daily.onclick=()=>location.assign(mission?'daily-catalan.html':'daily-session.html')
+    byId('mission-label').textContent=mission!==undefined&&pending[mission]?'Reprèn la sessió':'Missió del dia'
+    byId('week-goal').textContent=Math.min(days,4)+' / 4'
+    byId('week-bar').value=days
+    const [title,current,target]=challenge
+    byId('challenge-title').textContent=title
+    byId('challenge-count').textContent=current>=target?'🏅 '+target+' / '+target:current+' / '+target
+    byId('challenge-bar').max=target
+    byId('challenge-bar').value=current
+    const retry=byId('mission-review')
+    retry.hidden=!review
+    if(review){
+      retry.querySelector('button').textContent=review.module.name
+      retry.querySelector('small:last-child').textContent=review.correct+' / '+review.count
+      retry.querySelector('button').onclick=()=>openModule(review.module.id)
+    }
+    const levels=byId('study-levels')
+    levels.replaceChildren()
+    for(const cat of Object.keys(subjects).filter(c=>c!=='rep')){
+      const stats=plan.subjects[cat]
+      const b=document.createElement('button')
+      const name=document.createElement('span')
+      name.textContent=subjects[cat]
+      const grade=document.createElement('strong')
+      grade.textContent=stats?'Nivell '+stats.level:'Sense dades'
+      const value=document.createElement('small')
+      value.textContent=stats?stats.percent+' %':'—'
+      b.append(name,grade,value)
+      b.onclick=()=>{select(cat);tabs.scrollIntoView({block:'center'})}
+      levels.append(b)
+    }
+    const first=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+monthOffset,1))
+    byId('month-name').textContent=String(first.getUTCMonth()+1).padStart(2,'0')+' / '+first.getUTCFullYear()
+    byId('month-next').disabled=monthOffset===0
+    const calendar=byId('month-days')
+    calendar.replaceChildren()
+    labels.forEach(label=>{const el=document.createElement('b');el.textContent=label;calendar.append(el)})
+    const month=first.getUTCMonth()
+    for(let i=0;i<(first.getUTCDay()+6)%7;i++)calendar.append(document.createElement('span'))
+    while(first.getUTCMonth()===month){
+      const iso=first.toISOString().slice(0,10)
+      const el=document.createElement('span')
+      el.textContent=first.getUTCDate()
+      if(dates.has(iso)){
+        el.className='studied'
+        el.setAttribute('aria-label',iso+' ✓')
+      }
+      if(iso===today)el.setAttribute('aria-current','date')
+      calendar.append(el)
+      first.setUTCDate(first.getUTCDate()+1)
+    }
   }
+  byId('month-prev').onclick=()=>{monthOffset--;refreshWeek()}
+  byId('month-next').onclick=()=>{if(monthOffset<0)monthOffset++;refreshWeek()}
   function filter(){
     const q=normalize(search.value.trim())
     let found=false
@@ -73,6 +126,8 @@ window.FocusCatalog = (() => {
     filter()
   }
   function render(modules,open){
+    catalogue=modules
+    openModule=open
     refreshWeek()
     tabs.replaceChildren()
     grid.replaceChildren()
@@ -131,5 +186,5 @@ window.FocusCatalog = (() => {
   })
   menu.onkeydown=e=>{if(e.key==='Escape')menu.open=false}
   document.querySelectorAll('#catalog-header [data-control]').forEach(b=>b.onclick=()=>byId(b.dataset.control).click())
-  return {render}
+  return {render,refreshWeek}
 })()

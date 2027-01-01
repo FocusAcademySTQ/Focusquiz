@@ -560,6 +560,7 @@ function showView(name){
   $$('.nav-btn[data-view]').forEach(btn=>{
     btn.classList.toggle('active', btn.dataset.view === name);
   });
+  if(name==='home') window.FocusCatalog?.refreshWeek?.();
   if(name==='results') renderResults();
   if(name==='focusmind' && typeof window.initFocusMind === 'function' && !$('#view-focusmind')?.dataset.ready) window.initFocusMind();
 }

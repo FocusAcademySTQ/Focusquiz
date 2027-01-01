@@ -273,6 +273,21 @@
               <img src="assets/daily-cat.svg" alt=""><span>Comença　→</span>
             </a>
           </section>
+          <section class="study">
+            <div class="study-row">
+              <div><small id="mission-label"></small><button id="mission-start"></button></div>
+              <div><small>Objectiu setmanal</small><strong id="week-goal"></strong><progress id="week-bar" max="4" aria-label="Dies de pràctica"></progress></div>
+              <div><small>Repte setmanal</small><strong id="challenge-count"></strong><span id="challenge-title"></span><progress id="challenge-bar" aria-label="Repte setmanal"></progress></div>
+              <div id="mission-review" hidden><small>Repàs recomanat</small><button></button><small></small></div>
+            </div>
+            <details><summary>Calendari i nivells per assignatura</summary>
+              <div class="study-grid">
+                <div><div class="study-month"><button id="month-prev" aria-label="Mes anterior">‹</button><b id="month-name"></b><button id="month-next" aria-label="Mes següent">›</button></div>
+                <div id="month-days"></div><small>En verd, dies amb sessió diària completada.</small></div>
+                <div><div id="study-levels"></div><small>Últimes 5 sessions per assignatura · Nivells 1–4 segons els encerts.</small></div>
+              </div>
+            </details>
+          </section>
           <div class="catalog-title">
             <h2>Explora els mòduls</h2>
             <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15 21 21"/></svg><input id="catalog-search" type="search" placeholder="Cerca un mòdul" aria-label="Cerca un mòdul"></label>
@@ -2200,6 +2215,7 @@ Nil"></textarea></label>
   <!-- 🔹 Lògica principal i generadors de matemàtiques -->
   <script type="module" src="supabase/student-sync.js"></script>
   <script src="daily-profile-store.js" defer></script>
+  <script src="assets/missions.js" defer></script>
   <script src="assets/modules.js" defer></script>
   <script src="main.js" defer></script>
   <script src="focusmind.js" defer></script>
