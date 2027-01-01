@@ -1,0 +1,76 @@
+@font-face{font-family:Results;src:url(../selectivitat/Inter.woff2)}
+body:has(#view-results:not(.hidden)){background:#f4f7fc}
+main.wrap:has(#view-results:not(.hidden)){width:94%;max-width:1260px}
+#view-results{
+ color:#15243b;font:15px Results,Arial,sans-serif;letter-spacing:-.3px;overflow-wrap:anywhere;
+ & [hidden]{display:none}
+ & button,& select,& input{font:600 14px Results,Arial,sans-serif;background:white;border:1px solid #dfe6f0;color:inherit;padding:12px 16px;border-radius:11px;max-width:100%;box-shadow:none}
+ & button:hover{border-color:#3156ec;cursor:pointer}
+ & button.res-primary{background:#3156ec;color:white}
+ & h1,& h2{color:inherit;margin:0 auto 0 0;letter-spacing:-.04em}
+ & h1{font-size:clamp(28px,3vw,38px)}
+ & h2{font-size:21px}
+ & small{font-size:14px;color:#61718b}
+ & .res-line,& .res-tip,& .res-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+ & .filters{margin:20px 0;gap:9px}
+ & .filters small,& .res-tip button{margin-left:auto}
+ & .filters input{width:180px}
+ & .filters select{max-width:min(100%,290px)}
+ & .res-banner{padding:24px 36px;gap:32px;background:linear-gradient(120deg,#2445ce,#416afa);border-radius:20px;color:white}
+ & .res-banner small{color:white;font-size:12px;font-weight:700;letter-spacing:1.6px}
+ & .res-banner h2{font-size:29px;margin:6px 0}
+ & .res-banner div:first-of-type{margin-right:auto}
+ & .res-banner div+div{padding-left:24px;border-left:1px solid #ffffff55}
+ & .res-banner div>b{display:block;font-size:26px;margin-top:8px}
+ & .res-ring{width:88px;height:88px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--tone) var(--pct),#ecf0f9 0)}
+ & .res-ring b{border-radius:50%;width:82%;height:82%;display:grid;place-items:center;background:white;font-size:23px}
+ & .res-banner .res-ring{width:128px;height:128px;background:conic-gradient(white var(--pct),#ffffff44 0)}
+ & .res-banner .res-ring b{background:#3054e6;font-size:33px}
+ & .res-modules,& .res-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+ & .res-box,& .res-modules button,#res-empty{padding:20px;border-radius:20px;background:white;border:1px solid #dfe6f0;min-width:0}
+ & .res-modules button{display:flex;align-items:center;gap:15px;text-align:left;padding:17px}
+ & .res-modules button:hover{border-color:#3156ec}
+ & .res-modules small{display:block;margin:7px 0;font-weight:500}
+ & .res-modules span span,& .res-tip b{color:#264bcf}
+ & .res-modules span>b:first-child:last-of-type{letter-spacing:-.4px}
+ & .res-modules button>span+span>b{font-size:16px}
+ & .res-tip{background:#e8efff;border:1px solid #d3defe;padding:15px 22px;border-radius:16px}
+ & .res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ & .res-full{grid-template-columns:100%}
+ & .res-full #chartScoreTrend{max-width:650px;margin:auto}
+ & svg{display:block;width:100%;margin-top:14px;height:auto}
+ & #res-more{color:#3156ec;background:#eaf0ff;padding:7px 10px}
+ & #resultsTable{overflow:auto;margin-top:12px}
+ & table{font:13px Results,Arial,sans-serif;min-width:0;width:100%;border:0;border-collapse:collapse}
+ & td,& th{text-align:left;background:white;color:inherit;white-space:normal;padding:14px 6px;border:0;border-bottom:1px solid #dfe6f0}
+ & th{color:#61718b}
+ & td:nth-child(7){color:#3156ec;font-weight:700}
+ & .res-grid:not(.res-full) :is(td,th):is(:nth-child(1),:nth-child(3)),& .res-grid:not(.res-full) tbody tr:nth-child(n+4){display:none}
+ & summary{font-weight:700;cursor:pointer}
+ & .res-clear{margin:16px 0;color:#a52a3a}
+ @media(max-width:1100px){
+  & .res-modules{grid-template-columns:repeat(2,minmax(0,1fr))}
+  & .res-banner{gap:16px;padding:20px}
+  & .res-banner div+div{padding-left:12px}
+  & .res-grid{grid-template-columns:100%}
+ }
+ @media(max-width:800px){
+  & .res-banner div:first-of-type{width:calc(100% - 112px)}
+  & .res-banner .res-ring{width:94px;height:94px}
+  & .res-banner .res-ring b{font-size:24px}
+  & .res-banner h2{font-size:22px}
+  & .res-banner div>b{font-size:17px}
+  & .res-banner div+div{font-size:13px;padding-left:6px}
+  & .res-tip button,& .filters small{margin-left:0}
+  & h1{width:100%}
+ }
+ @media(max-width:600px){
+  & .res-modules{grid-template-columns:100%}
+  & .res-line{gap:6px}
+  & .res-line button{font-size:13px;padding:10px}
+  & .res-banner{padding:14px;gap:10px}
+  & .res-box{padding:13px}
+  & .filters :is(select,input){width:100%;max-width:none}
+  & table{min-width:485px}
+ }
+}

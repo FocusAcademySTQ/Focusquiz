@@ -594,7 +594,7 @@ function buildHome(){
 
   // filtre resultats
   const fm = $('#filter-module');
-  fm.innerHTML = `<option value="">Tots</option>` + MODULES.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  fm.innerHTML = `<option value="">Tots els mòduls</option>` + MODULES.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
 
   openModuleFromURL();
 }
@@ -3006,7 +3006,7 @@ if (typeof window !== 'undefined') {
 
 // Gràfic de línies simple (puntuació vs temps)
 function lineChartSVG(values, labels){
-  const w=360, h=200, p=28;
+  const w=480, h=195, p=24;
   const max = Math.max(100, ...values);
   const min = 0;
   const n = values.length || 1;
@@ -3015,12 +3015,14 @@ function lineChartSVG(values, labels){
   const mapY = v => h - p - ((v-min)/(max-min))*(h-2*p);
   let path = '';
   values.forEach((v,i)=>{ const x=mapX(i), y=mapY(v); path += (i?` L ${x} ${y}`:`M ${x} ${y}`); });
-  const dots = values.map((v,i)=>`<circle cx="${mapX(i)}" cy="${mapY(v)}" r="3" fill="#0f172a"/>`).join('');
+  const dots = values.map((v,i)=>`<circle cx="${mapX(i)}" cy="${mapY(v)}" r="3" fill="white" stroke="#3156ec" stroke-width="2"/>`).join('');
   return `<svg viewBox="0 0 ${w} ${h}">
-    <rect x="0" y="0" width="${w}" height="${h}" rx="16" ry="16" fill="#f8fafc"/>
-    <path d="${path}" fill="none" stroke="#93c5fd" stroke-width="3"/>
+    <defs><linearGradient id="resFade" x2="0" y2="1"><stop stop-color="#3156ec" stop-opacity=".24"/><stop offset="1" stop-color="#3156ec" stop-opacity="0"/></linearGradient></defs>
+    ${[0,25,50,75,100].map(v=>`<path d="M24 ${mapY(v)}H460" stroke="#dbe4f3" stroke-dasharray="4 4"/><text y="${mapY(v)+4}" font-size="10" fill="#60718b">${v}</text>`).join('')}
+    <path d="${path} V${h-p} H${p} Z" fill="url(#resFade)"/>
+    <path d="${path}" fill="none" stroke="#3156ec" stroke-width="3"/>
     ${dots}
-    ${labels.map((lb,i)=>`<text class="svg-label" x="${mapX(i)}" y="${h-6}" text-anchor="middle">${lb}</text>`).join('')}
+    ${labels.map((lb,i)=>i%Math.ceil(n/8)?"":`<text class="svg-label" x="${mapX(i)}" y="${h-6}" text-anchor="middle">${lb}</text>`).join('')}
   </svg>`;
 }
 
@@ -3184,19 +3186,83 @@ function renderPrintableSets(){
   }
 }
 
+function selectedResults(){
+  const days = Number($('#filter-days').value);
+  const start = new Date();
+  start.setHours(0,0,0,0);
+  start.setDate(start.getDate()+1-days);
+  const mod = $('#filter-module').value;
+  const student = $('#filter-student').value.trim().toLowerCase();
+  return store.all().filter(r=>
+    (!mod || r.module===mod) &&
+    (!student || (r.name||'').toLowerCase().includes(student)) &&
+    (!days || new Date(r.at)>=start)
+  ).sort((a,b)=>new Date(b.at)-new Date(a.at));
+}
+
+function renderOverview(rows){
+  const host = $('#res-top');
+  host.replaceChildren();
+  $('#res-data').hidden = !rows.length;
+  $('#res-empty').hidden = !!rows.length;
+  $('#res-dates').textContent = '';
+  if(!rows.length) return;
+  const date = r=>new Date(r.at).toLocaleDateString('ca-ES');
+  $('#res-dates').textContent = date(rows.at(-1))+' – '+date(rows[0]);
+  const mean = rs=>Math.round(avg(rs.map(r=>Number(r.score))));
+  const sum = (rs,key)=>rs.reduce((total,r)=>total+Number(r[key]||0),0);
+  const seconds = sum(rows,'time_spent');
+  const minutes = Math.floor(seconds/60);
+  const duration = minutes>=60 ? Math.floor(minutes/60)+' h '+minutes%60+' min' : minutes+' min '+seconds%60+' s';
+  const recent = rows.slice(0,3);
+  const student = rows.every(r=>r.name===rows[0].name) && rows[0].name;
+  const greeting = mean(recent)>=75?'Bon ritme':'Seguim practicant';
+  const ring = (v,color)=>`<span class="res-ring" style="--pct:${v}%;--tone:${color}"><b>${v}%</b></span>`;
+  host.innerHTML = `
+    <div class="res-banner">
+      ${ring(mean(rows),'white')}
+      <div><small>PUNTUACIÓ MITJANA</small><h2>${greeting}${student?', '+escapeHTML(student.split(' ')[0]):''}!</h2>
+      ${mean(recent)} % de mitjana ${recent.length===1?'a la darrera sessió':'a les últimes '+recent.length+' sessions'}</div>
+      <div>Sessions<b>${rows.length}</b></div>
+      <div>Encerts<b>${sum(rows,'correct')} / ${sum(rows,'count')}</b></div>
+      <div>Temps<b>${duration}</b></div>
+    </div><div class="res-modules"></div>`;
+  const groups = Object.entries(by(rows,'module')).map(([id,list])=>({
+    id,list,score:mean(list),module:MODULES.find(m=>m.id===id)
+  })).sort((a,b)=>b.score-a.score);
+  const select = $('#filter-module');
+  groups.forEach(({id,list,score,module},i)=>{
+    const card = document.createElement('button');
+    const color = ['#27b595','#6885ff','#b38bee','#f6a24e'][i%4];
+    card.innerHTML = ring(score,color)+`<span><b>${escapeHTML(module?.name||id)}</b>
+      <small>${sum(list,'correct')} de ${sum(list,'count')} encerts</small>
+      <span>${select.value?'Tots els mòduls':'Veure detalls'} →</span></span>`;
+    card.onclick = ()=>{ select.value=select.value?'':id; renderResults(); };
+    host.querySelector('.res-modules').append(card);
+  });
+  const weak = groups.filter(g=>g.module && g.score<100).at(-1);
+  if(!weak) return;
+  const tip = document.createElement('div');
+  tip.className='res-tip';
+  tip.innerHTML=`<b>✦　Repàs recomanat</b><span>${escapeHTML(weak.module.name)} · ${sum(weak.list,'correct')} de ${sum(weak.list,'count')} encerts</span>
+      <button class="res-primary">Practica ${escapeHTML(weak.module.name)} →</button>`;
+  tip.querySelector('button').onclick=()=>openConfig(weak.id);
+  host.append(tip);
+}
+
 function renderResults(){
-  const data = store.all();
-  const modSelect = $('#filter-module');
-  const nameInput = $('#filter-student');
-  const modFilter = modSelect ? modSelect.value : '';
-  const nameFilter = (nameInput && nameInput.value ? nameInput.value : '').toLowerCase();
   const tableWrap = $('#resultsTable');
   if(!tableWrap) return;
-
-  const filtered = data.filter(r =>
-    (!modFilter || r.module===modFilter) &&
-    (!nameFilter || (r.name||'').toLowerCase().includes(nameFilter))
-  );
+  const filtered = selectedResults();
+  const nameFilter = $('#filter-student').value.trim().toLowerCase();
+  renderOverview(filtered);
+  const more = $('#res-more');
+  const grid = tableWrap.closest('.res-grid');
+  grid.classList.remove('res-full');
+  more.textContent='Veure tot →';
+  more.onclick=()=>{
+    more.textContent=grid.classList.toggle('res-full')?'Resum':'Veure tot →';
+  };
 
   // Taula
   if(!filtered.length){
@@ -3210,10 +3276,10 @@ function renderResults(){
     const levelCell = r.levelLabel || (r.level > 0 ? `Nivell ${r.level}` : 'Mode lliure');
     return `<tr>
       <td>${i+1}</td>
-      <td>${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</td>
-      <td>${r.name||''}</td>
-      <td>${m}</td>
-      <td>${levelCell}</td>
+      <td>${d.toLocaleDateString('ca-ES')} ${d.toLocaleTimeString('ca-ES', {hour:'2-digit', minute:'2-digit'})}</td>
+      <td>${escapeHTML(r.name||'')}</td>
+      <td>${escapeHTML(m)}</td>
+      <td>${escapeHTML(levelCell)}</td>
       <td>${r.correct}/${r.count}</td>
       <td>${r.score}%</td>
       <td>${fmtTime(r.time_spent)}</td>
@@ -3732,15 +3798,9 @@ function renderReportHTML(report){
 }
 
 function createStudentReport(){
-  const data = store.all();
-  const modSelect = $('#filter-module');
   const nameInput = $('#filter-student');
-  const modFilter = modSelect ? modSelect.value : '';
-  const nameFilter = (nameInput && nameInput.value ? nameInput.value : '').trim().toLowerCase();
-  const filtered = data.filter(r =>
-    (!modFilter || r.module === modFilter) &&
-    (!nameFilter || (r.name || '').toLowerCase().includes(nameFilter))
-  );
+  const nameFilter = nameInput.value.trim();
+  const filtered = selectedResults();
 
   if (!filtered.length) {
     alert('No hi ha dades per crear cap informe amb els filtres actuals.');
@@ -3956,6 +4016,7 @@ function init(){
 
   const fm = $('#filter-module');
   const fs = $('#filter-student');
+  $('#filter-days')?.addEventListener('change', renderResults);
   if(fm) fm.addEventListener('change', renderResults);
   if(fs) fs.addEventListener('input', renderResults);
 

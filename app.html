@@ -167,6 +167,7 @@
   <link rel="stylesheet" href="challenges/sports.css">
   <link rel="stylesheet" href="challenges/multiplication-balloons.css">
   <link rel="stylesheet" href="assets/modules.css">
+  <link rel="stylesheet" href="assets/results.css">
 </head>
   <!-- LOGIN LOCAL (overlay) -->
 <div id="loginOverlay" class="login-overlay" hidden>
@@ -765,54 +766,42 @@ Nil"></textarea></label>
 
     <!-- RESULTS -->
     <section id="view-results" class="hidden">
-      <div class="panel card">
-        <div class="row">
-          <h3 class="title" style="margin:0">Resultats guardats</h3>
-          <div class="tbl-actions">
-            <button class="btn-secondary" onclick="exportCSV()">Exporta CSV</button>
-            <button class="btn-primary" onclick="createStudentReport()">Crear informe</button>
-            <button class="btn-ghost" onclick="clearResults()">Neteja</button>
-          </div>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px">
-          <label class="chip">Filtra mòdul: <select id="filter-module"></select></label>
-          <label class="chip">Alumne/a: <input id="filter-student" class="input" placeholder="Tots" style="width:160px"></label>
-        </div>
-        <div id="resultsTable">No hi ha dades encara.</div>
+      <div class="res-line">
+        <h1>Els meus resultats</h1>
+        <button onclick="exportCSV()" title="Exporta totes les sessions del dispositiu">↓　Exporta CSV</button>
+        <button class="res-primary" onclick="createStudentReport()">Crea un informe　↗</button>
       </div>
-
-      <!-- PERFIL / ANALYTICS -->
-      <div class="panel card" id="results-analytics">
-        <div class="row" style="align-items:center">
-          <h3 class="title" style="margin:0">Perfil i gràfiques</h3>
-          <div class="subtitle">Es basa en el filtre d'<b>alumne</b> i (opcionalment) el de <b>mòdul</b>.</div>
-        </div>
-
-        <!-- KPIs -->
-        <div class="kpi-grid" id="kpiWrap">
-          <!-- S’omple des de JS -->
-        </div>
-
-        <!-- Charts -->
-        <div class="charts-grid">
-          <div class="chart-card">
-            <div class="chart-title">Evolució de puntuació</div>
-            <div id="chartScoreTrend"></div>
-          </div>
-          <div class="chart-card">
-            <div class="chart-title">Mitjana per mòdul</div>
-            <div id="chartByModule"></div>
-          </div>
-          <div class="chart-card">
-            <div class="chart-title">Temps vs Puntuació</div>
-            <div id="chartTimeVsScore"></div>
-          </div>
-        </div>
-
-        <div id="analyticsHint" class="chip" style="margin-top:10px; display:none">
-          Escriu un nom d’alumne/a al filtre per veure el seu perfil.
-        </div>
+      <div class="res-line filters">
+        <input id="filter-student" aria-label="Alumne/a" placeholder="Tots els alumnes">
+        <select id="filter-module" aria-label="Mòdul"></select>
+        <select id="filter-days" aria-label="Període">
+          <option value="0">Tot el període</option>
+          <option value="7">Últims 7 dies</option>
+          <option value="30">Últims 30 dies</option>
+          <option value="90">Últims 90 dies</option>
+        </select>
+        <small id="res-dates"></small>
       </div>
+      <div id="res-empty" hidden>No hi ha sessions amb aquests filtres.</div>
+      <div id="res-data">
+        <div id="res-top"></div>
+        <div class="res-grid">
+          <div class="res-box"><h2>Evolució</h2><div id="chartScoreTrend"></div></div>
+          <div class="res-box">
+            <div class="res-line"><h2>Historial</h2><button id="res-more">Veure tot →</button></div>
+            <div id="resultsTable"></div>
+          </div>
+        </div>
+        <details id="results-analytics" class="res-box">
+          <summary>Perfil i gràfiques detallades</summary>
+          <div class="kpi-grid" id="kpiWrap"></div>
+          <div class="res-grid">
+            <div><h2>Mitjana per mòdul</h2><div id="chartByModule"></div></div>
+            <div><h2>Temps i puntuació</h2><div id="chartTimeVsScore"></div></div>
+          </div>
+        </details>
+      </div>
+      <button onclick="clearResults()" class="res-clear">Neteja els resultats</button>
     </section>
 
     <!-- ABOUT -->
