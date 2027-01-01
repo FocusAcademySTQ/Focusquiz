@@ -13,6 +13,7 @@ test('Each HTML entry point includes one shared loader and no inline beacon', ()
   assert.ok(pages.length);
   for (const page of pages) {
     const html = fs.readFileSync(root + '/' + page, 'utf8');
+    assert.equal(html.split('/assets/privacy.js').length,2,page);
     assert.equal(html.match(/<script (?:defer )?src="\/assets\/analytics.js"><\/script>/g)?.length, 1, page);
     assert.doesNotMatch(html, /cloudflareinsights|data-cf-beacon/, page);
   }
@@ -39,9 +40,12 @@ function visit(href, storage = new Map(), restricted = false) {
   return { scripts, url: location.href };
 }
 
-test('Production defaults on, once per page, including game and rewritten routes', () => {
+test('Production with consent, once per page, including game and rewritten routes', () => {
   for (const path of ['/', '/focusmind', '/focusmind-games/bar/bar.html']) {
-    const {scripts} = visit(origin + path);
+    const {scripts} = visit(origin + path, new Map([['focusquiz.metrics.v1','yes']]));
+    assert.equal(visit(origin + path).scripts.length,0);
+    assert.equal(visit(origin + path+'?analytics=on').scripts.length,0);
+    assert.equal(visit(origin + path,new Map([['focusquiz.metrics.v1','no']])).scripts.length,0);
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].src, 'https://static.cloudflareinsights.com/beacon.min.js');
     assert.equal(scripts[0].type, 'module');
@@ -50,7 +54,7 @@ test('Production defaults on, once per page, including game and rewritten routes
 });
 
 test('Persistent preference, URL cleanup and isolation', () => {
-  const storage = new Map([['auth','unchanged']]);
+  const storage = new Map([['auth','unchanged'],['focusquiz.metrics.v1','yes']]);
   const first = visit(origin + '/?x=a%20b&analytics=off&x=3#part',storage);
   assert.equal(first.url, origin + '/?x=a%20b&x=3#part');
   assert.equal(first.scripts.length,0);
@@ -73,7 +77,7 @@ test('Local and preview environments, storage and history errors', () => {
 
 test('Checking the preference never counts a visit or changes the preference', () => {
   for (const value of [undefined, 'off', 'on']) {
-    const storage = new Map();
+    const storage = new Map([['focusquiz.metrics.v1','yes']]);
     if (value) storage.set('focusquiz.analytics', value);
     const check = visit(origin+'/?analytics=check&x=3#part',storage);
     assert.equal(check.scripts.length,0);

@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <script defer src="/assets/analytics.js"></script>
+  <link rel="stylesheet" href="/assets/privacy.css">
+  <script defer src="/assets/privacy.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Focus Academy · Espai de repàs</title>
   <meta name="description" content="Pràctiques de matemàtiques per a estudiants. Single-file, sense dependències." />
@@ -188,8 +190,9 @@
         <button id="btnLoginSelect" class="pill login-wide" type="button">Entra</button>
         <div class="login-divider" role="presentation"></div>
       </div>
-      <label class="login-label" for="newUserName">El teu nom</label>
-      <input id="newUserName" class="login-input input" placeholder="Escriu el teu nom" autocomplete="name" />
+      <label class="login-label" for="newUserName">El teu àlies</label>
+      <input id="newUserName" class="login-input input" placeholder="Sense cognoms" maxlength="24" autocomplete="off" />
+      <small>Si tens menys de 14 anys, demana ajuda a la família o al centre. <a href="/legal.html" target="_blank" rel="noopener">Privacitat</a></small>
       <button id="btnCreateUser" class="btn login-primary login-wide" type="button">Comença</button>
     </div>
 

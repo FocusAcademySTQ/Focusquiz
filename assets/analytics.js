@@ -52,11 +52,12 @@
 
     const preference = localStorage.getItem(key);
     const excluded = preference === 'off';
+    const consent = 'focusquiz.metrics.v1';
     if (typeof window !== 'undefined') {
       // A loaded beacon cannot be unloaded safely during an exercise.
       const sync = () => {
         try {
-          const nowOff = localStorage.getItem(key) === 'off';
+          const nowOff = localStorage.getItem(key) === 'off' || localStorage.getItem(consent) !== 'yes';
           if (nowOff && document.querySelector('script[data-cf-beacon]')) {
             notice('Cloudflare ja estava carregat. Desa la feina i torna a obrir aquesta pestanya per aplicar l’exclusió.');
           } else if (nowOff !== excluded) {
@@ -65,7 +66,7 @@
         } catch { /* No storage access. */ }
       };
       window.addEventListener('storage', e => {
-        if (e.key === key || e.key === null) sync();
+        if (e.key === key || e.key === consent || e.key === null) sync();
       });
       window.addEventListener('pageshow', e => { if (e.persisted) sync(); });
     }
@@ -75,6 +76,10 @@
     }
     if (excluded) {
       if (setting) notice('Visites excloses en aquest navegador. Tanca les pestanyes anteriors de FocusQuiz.');
+      return;
+    }
+    if (localStorage.getItem(consent) !== 'yes') {
+      if (setting) notice('Estadístiques desactivades. Consulta les preferències de privacitat.');
       return;
     }
     // A diagnostic visit never loads the beacon, even when tracking is on.
