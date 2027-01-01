@@ -56,3 +56,23 @@ dialog a{margin-left:10px}
  footer{font-size:12px}
  #hud{min-height:30px}
 }
+
+.mags #scene canvas{background:#161432}
+.mags #setup{width:min(96%,630px);padding:18px}
+.mags #setup h2{margin-bottom:4px}
+.mags #rules{margin:6px 0;font-size:14px}
+.pick fieldset{margin:8px 0;padding:4px;border:0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;min-width:0}
+.pick legend{font-weight:800;color:#164acb}
+.pick fieldset+fieldset legend{color:#bf183b}
+.pick label{display:block;position:relative;cursor:pointer;margin:0}
+.pick input{position:absolute;opacity:0}
+.pick span{display:block;text-align:center;background:#eeeaff;border:3px solid transparent;border-radius:12px;padding:4px;font-size:13px}
+.pick input:checked+span{border-color:#2157e9;background:#d9e7ff}
+.pick fieldset+fieldset input:checked+span{border-color:#ce2144;background:#ffe4ec}
+.pick input:focus-visible+span{outline:2px solid #131434}
+.pick canvas{width:clamp(42px,8vh,78px);margin:auto;background:none}
+.mags #setup form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.mags #setup form>:not(label){grid-column:1/-1}
+.mags #setup label{margin:0;min-width:0}
+.mags #setup select{width:100%;min-width:0;padding:7px}
+.mags #setup a{text-align:center;margin:6px}
