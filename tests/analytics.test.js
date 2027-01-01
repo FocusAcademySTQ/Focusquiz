@@ -70,3 +70,15 @@ test('Local and preview environments, storage and history errors', () => {
   assert.equal(visit(origin+'/',null).scripts.length,0);
   assert.equal(visit(origin+'/?analytics=off',null).scripts.length,0);
 });
+
+test('Checking the preference never counts a visit or changes the preference', () => {
+  for (const value of [undefined, 'off', 'on']) {
+    const storage = new Map();
+    if (value) storage.set('focusquiz.analytics', value);
+    const check = visit(origin+'/?analytics=check&x=3#part',storage);
+    assert.equal(check.scripts.length,0);
+    assert.equal(check.url,origin+'/?x=3#part');
+    assert.equal(storage.get('focusquiz.analytics'),value);
+    assert.equal(visit(origin+'/primaria/',storage).scripts.length,value==='off'?0:1);
+  }
+});
