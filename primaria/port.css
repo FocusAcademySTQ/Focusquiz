@@ -83,3 +83,13 @@
  #course .town .place:before{height:60%}
  #course .postcards button{font-size:12px}
 }
+.views,.steps,.journey{flex-wrap:wrap}
+.stepTitle,.routeGrid small,.dock details small{display:block;margin-top:12px}
+.dock summary{cursor:pointer;color:#174fcd;font-weight:800}
+.annual{padding:clamp(12px,3vw,30px);background:#f5f9ff;text-align:center}
+.journey{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto}
+.routeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+#course .routeGrid button{border-radius:18px;padding:20px 10px;margin:0;box-shadow:0 3px #d4e4ff}
+#course .annual button:disabled{opacity:.65;cursor:default;background:#e2ebfb}
+.diploma{border:6px double #dfa027;border-radius:20px;background:white;padding:28px}
+@media print{body:has(.diploma) *{visibility:hidden}.diploma,.diploma *{visibility:visible!important}.diploma{position:absolute;inset:0 auto auto 0;width:100%}.diploma button{display:none}}
