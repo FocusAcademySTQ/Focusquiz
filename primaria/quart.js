@@ -1,3 +1,4 @@
+import {harbour} from './port.js'
 import {read as family,restriction,record} from '../families/store.js'
 import {modules,subjects} from './quart-data.js'
 import {question} from './quart-bank.js'
@@ -46,9 +47,11 @@ function screen(title,subtitle,back){
  window.scrollTo(0,0)
  return p
 }
-function subject(i){
+function subject(i,catalogue=false){
+ if(i===0&&!catalogue)return harbour({screen,render,lesson,modules,openList:()=>subject(0,true),s,earn,save,restriction,record,family})
  const [name,icon,place,guide]=subjects[i]
  const p=screen(icon+' '+name,place+' · '+guide,render)
+ if(i===0)button(p,"⚓ Torna al port",()=>subject(0),"gold")
  const list=modules.filter(m=>m.subject===i)
  el(p,'h2','Tria un mòdul')
  const grid=el(p,'div','','grid')
@@ -400,6 +403,7 @@ function workshop(m){
 window.quart={mount,close,subject}
 mount()
 if(assigned&&grade===3&&(params.get('assignment')||preview))start(assigned,5,true)
+else if(grade===3&&params.has('port'))subject(0)
 
 // Experiments que es poden repetir sense afectar la nota.
 function experiment(p,m){
