@@ -86,3 +86,9 @@ header.fq-dashboard { height: 106px; border-bottom: 1px solid #dfe3ef; }
   .daily-strip p { display: none; }
   .daily-strip { padding: 14px; }
 }
+
+.dash a:only-child { grid-column: 1 / -1; min-height: 0; }
+@media (min-width: 801px) {
+  .dash a:only-child { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .dash a:only-child .action { grid-column: 2; grid-row: 1 / 4; margin: 0; }
+}
