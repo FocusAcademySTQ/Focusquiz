@@ -76,3 +76,46 @@ dialog a{margin-left:10px}
 .mags #setup label{margin:0;min-width:0}
 .mags #setup select{width:100%;min-width:0;padding:7px}
 .mags #setup a{text-align:center;margin:6px}
+
+/* Duel de mags */
+body.mags{background:radial-gradient(ellipse at 50% 45%,#44326e,#15122e 70%,#09091b);color:#fff3d3;--accent:#2046ae}
+.mags header{background:none;box-shadow:none;margin:0;padding:12px 3%;color:#fff3d3}
+.mags header a:first-child{font-size:23px}
+.mags header span{color:#96baff}
+.mags h1{font:bold clamp(24px,3vw,48px) Georgia,serif;color:#ffdd91;letter-spacing:.01em;margin:0 0 2vh}
+.mags h1:before,.mags h1:after{content:' ✦ ';font-size:.6em;color:#e5a944}
+.mags main{width:min(97%,171vh,1780px)}
+.mags dialog{color:#251c36;background:linear-gradient(115deg,#ffe4ad,#fff6dc,#ffdda2);border:4px ridge #e4ab58}
+.mags dialog::backdrop{background:#09081dcc}
+.mags #setup .realm{grid-column:1/-1}
+.mags #game{gap:1vw}
+.mags #scene,.mags .pad{border:3px solid #d59b4c;outline:2px solid #573323;border-radius:9px;box-shadow:0 0 0 4px #150f22,0 12px 30px #04041680}
+.mags .pad{padding:0 5% 5%;color:#2e1931;background:linear-gradient(90deg,#d49c5c,#ffdf9f 8%,#ffedc5 50%,#ffdf9f 92%,#d49c5c);gap:clamp(4px,.75vh,10px);grid-template-rows:auto 1fr auto 3fr auto}
+.mags .pad h2{color:#fff1ce;font:bold clamp(16px,1.9vw,34px) Georgia,serif;padding:5% 0;border-bottom:3px ridge #ffcf78}
+.mags .red{--accent:#af1935}
+.mags output{border:2px solid #ac723f;background:#fff2cf;box-shadow:inset 0 2px 6px #9f58293b;border-radius:5px}
+.mags output.wrong{color:#971b32}
+.mags .question,.mags output{font-size:clamp(18px,2.1vw,38px)}
+.mags .pad button{border-radius:5px;border:2px solid #542e28;box-shadow:inset 0 2px #ffffff42,inset 0 -4px #0003;font-size:clamp(16px,1.85vw,34px);padding:.27em 0}
+.mags .keys button{background:linear-gradient(#524763,#30283e);color:#ffedc5}
+.mags .pad button:active{transform:translateY(2px);filter:brightness(1.35)}
+.mags #scene #hud{background:linear-gradient(#08091ff5,#100e2bde,transparent);padding:1.6% 2% 4%;font:700 clamp(14px,1.6vw,32px) monospace}
+.meter{display:flex;align-items:center;flex:1;gap:4%;min-width:0}
+.meter:last-child{flex-direction:row-reverse;text-align:right}
+.meter img{width:18%;image-rendering:pixelated;background:#44345d;border:2px solid #f2bf6e;border-radius:5px}
+.meter:last-child img{transform:scaleX(-1)}
+.meter div{flex:1}
+.mags #hud .meter b{display:block;border:2px solid #ebc786;border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#15112866 calc(10% - 2px) 10%),linear-gradient(90deg,var(--color) var(--hp),#152445 var(--hp));padding:1%}
+.meter small,.clock{color:#ffe09a;text-shadow:1px 2px #141026}
+.clock{text-align:center}
+.mags footer{padding-bottom:44px}
+@media(max-width:850px){
+ .mags main{width:94%}
+ .mags #game{margin:auto;gap:10px}
+ .mags .pad button{padding:3px 0}
+ .mags header{font-size:12px}
+ .mags .meter small{font-size:10px}
+ .mags .meter img{width:23%}
+ .mags footer{max-width:80%}
+ .mags #setup select{font-size:14px}
+}

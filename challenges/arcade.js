@@ -158,6 +158,19 @@ function start(names){
   running=true
 }
 function finishCastle(i){
+  if(magic){
+    running=false
+    const startTime=performance.now()
+    const fall=now=>{
+      const progress=Math.min(1,(now-startTime)/650)
+      paintMagic(players,[],elapsed,1-i,progress)
+      if(progress<1)requestAnimationFrame(fall)
+      else showWinner(i)
+    }
+    requestAnimationFrame(fall)
+  }else showWinner(i)
+}
+function showWinner(i){
   const score=players.map(p=>p.hp+'%').join(' – ')
   const done=!cup||cup.record(i?'red':'blue',score)
   popup((cup&&done?'Campió · ':'Guanya ')+players[i].name,score+(done?'':' · Següent duel · '+cup.pair.join(' contra ')),done?'Torna a jugar':'Següent duel',()=>done?setup.showModal():start(cup.pair))
@@ -168,6 +181,7 @@ function duel(dt){
   for(const s of shots){
     if(s.t<.84&&s.t+dt>=.84){
       const target=players[1-s.i]
+      s.blocked=target.shield
       target.hp=Math.max(0,target.hp-(target.shield?0:s.fire?(magic?20:25):10))
       target.shield=false
     }
@@ -409,7 +423,11 @@ function draw(){
   }else{
     const bar=i=>'<b style="--color:'+colors[i]+';--hp:'+players[i].hp+'%">'+(players[i].shield?'🛡 ':'')+players[i].hp+'%</b>'
     html=bar(0)+(extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19))+bar(1)
-    if(magic)paintMagic(players,shots,elapsed)
+    if(magic){
+      const clock=extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19)
+      html=paintMagic.bar(players[0],0)+'<div class="clock">⌛<br>'+clock+'</div>'+paintMagic.bar(players[1],1)
+      paintMagic(players,shots,elapsed)
+    }
     else{
       players.forEach((p,i)=>catapult(i,p))
       shots.forEach(boulder)
