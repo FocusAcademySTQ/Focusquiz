@@ -235,15 +235,15 @@
               <a href="app.html" aria-current="page">ESO</a>
               <a href="teoria.html">Teoria</a>
               <a href="reptes.html">Reptes</a>
-              <button type="button" onclick="showFocusMind()" class="mind-link">FocusMind</button>
               <button type="button" onclick="scrollToSection('classSection')">Aula</button>
             </nav>
             <div class="catalog-tools">
-              <button type="button" class="code-link" onclick="scrollToSection('classSection')">Entrar amb un codi　↗</button>
+              <button type="button" class="results-link" data-control="activeUser">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 19V12 M12 19V5 M19 19V9"/></svg>Resultats</button>
               <details>
                 <summary aria-label="Perfil i més opcions" title="Perfil i més opcions"><span id="profile-name"></span> ⌄</summary>
                 <div>
-                  <button data-control="activeUser">Resultats</button>
+                  <button type="button" onclick="showFocusMind()" class="mind-link">FocusMind</button>
                   <button type="button" onclick="scrollToSection('tutorSection')">Tutor</button>
                   <a href="/portal/supabase-portal.html">Accés professorat</a>
                   <button data-control="switchUserBtn">Canvia d’alumne</button>

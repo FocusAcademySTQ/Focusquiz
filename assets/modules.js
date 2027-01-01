@@ -130,6 +130,6 @@ window.FocusCatalog = (() => {
     if(!menu.querySelector('summary').contains(e.target))menu.open=false
   })
   menu.onkeydown=e=>{if(e.key==='Escape')menu.open=false}
-  menu.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>byId(b.dataset.control).click())
+  document.querySelectorAll('#catalog-header [data-control]').forEach(b=>b.onclick=()=>byId(b.dataset.control).click())
   return {render}
 })()

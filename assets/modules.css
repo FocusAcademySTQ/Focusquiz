@@ -88,7 +88,7 @@ body:has(#view-home:not(.hidden)) main.wrap{width:min(1216px,94%);max-width:none
 
 #catalog-header{width:min(1216px,94%);margin:auto;font:15px Catalog,sans-serif;color:#14213a}
 body.embedded-challenges #catalog-header{display:none}
-#catalog-header summary{font-size:15px;background:#e6ecff;color:#2547b9;padding:12px 16px;border-radius:22px;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#catalog-header summary{font-size:15px;background:#e6ecff;color:#2547b9;padding:12px 16px;border-radius:22px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #catalog-header nav button{border-radius:0}
 #catalog-header .catalog-tools details div{z-index:100}
 body:has(#view-config:not(.hidden)) {background:#f4f6fb}
@@ -96,3 +96,11 @@ body:has(#view-config:not(.hidden)) main.wrap{max-width:1216px;width:94%;padding
 #view-config .controls>button[onclick="startFromConfig()"]{background:#305bec;color:white}
 @media(max-width:1000px){#catalog-header .catalog-head{height:auto;flex-wrap:wrap;gap:15px;padding:16px 0}#catalog-header .catalog-head nav{order:3;width:100%;overflow:auto}}
 @media(max-width:620px){#catalog-header summary{font-size:13px;padding:9px;max-width:105px}#catalog-header .code-link{display:none}#catalog-header .catalog-head nav{gap:12px;font-size:13px}}
+#catalog-header .results-link{display:flex;align-items:center;gap:6px;color:white;background:#305bec;border-radius:13px;padding:12px 18px;font-weight:720}
+@media(min-width:1100px){#catalog-header nav{gap:46px}}
+@media(max-width:620px){
+ #catalog-header .results-link{font-size:13px;padding:9px;gap:4px}
+ #catalog-header .results-link svg{width:15px;height:15px}
+ #catalog-header .catalog-head{gap:10px}
+ #catalog-header summary{max-width:clamp(54px,calc(94vw - 250px),110px)}
+}
