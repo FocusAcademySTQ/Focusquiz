@@ -6,7 +6,7 @@ window.FocusCatalog = (() => {
   const grid = byId('moduleGrid')
   const tabs = byId('subjects')
   const search = byId('catalog-search')
-  const menu = document.querySelector('#catalog details')
+  const menu = document.querySelector('#catalog-header details')
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
   let selected = Object.hasOwn(subjects,location.hash.slice(9)) ? location.hash.slice(9) : 'math'
 
@@ -130,6 +130,6 @@ window.FocusCatalog = (() => {
     if(!menu.querySelector('summary').contains(e.target))menu.open=false
   })
   menu.onkeydown=e=>{if(e.key==='Escape')menu.open=false}
-  menu.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>byId(b.dataset.control).click())
+  document.querySelectorAll('#catalog-header [data-control]').forEach(b=>b.onclick=()=>byId(b.dataset.control).click())
   return {render}
 })()
