@@ -86,3 +86,23 @@ nav #four button,nav details button{font-size:14px;padding:8px}
  .arrived{animation:place .42s ease-out}
  @keyframes place{from{transform:translateY(-15%) scale(.6)}70%{transform:scale(1.09)}}
 }
+.art.dressed{background:url(vestidor.webp) center/cover}
+.dressed .strip{left:50%;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;bottom:1%;font-size:14px;padding:4px 12px}
+.layers,.layers svg{position:absolute;inset:0;width:100%;height:100%}
+.layers svg{filter:drop-shadow(0 3px 3px #47251055)}
+.scene[data-id="1"] .panel{padding:14px}
+.closetTabs{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.closetTabs button{font-size:14px;padding:6px 9px;margin:3px}
+.closetTabs button[aria-pressed=true]{background:#194fcc;color:white}
+.clothes{display:grid;grid-template-columns:repeat(3,1fr);max-height:390px;overflow:auto;gap:8px;padding:5px}
+.clothes button{display:grid;justify-items:center;align-content:center;gap:3px;padding:8px 2px;margin:0;font-size:15px}
+.clothes button.placed{background:#e5fff3;color:#075b42;border-color:#1bae87}
+.clothes svg{width:78px;height:78px}
+.clothes p{grid-column:1/-1}
+@media(max-width:720px){
+.clothes{max-height:315px}
+.clothes svg{width:54px;height:54px}
+.clothes button{font-size:13px}
+.scene[data-id="1"] .panel{padding:5px}
+.dressed .strip{font-size:11px}
+}
