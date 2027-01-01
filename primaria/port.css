@@ -74,3 +74,12 @@
 #course .sea.portHead{background:linear-gradient(100deg,#123b88,#08769a)}
 #course .sea.portHead:after{display:none}
 @media(min-width:1000px){#course:has(.town){width:min(96%,max(790px,calc(150vh - 525px)))}}
+#course .place:disabled{opacity:1;cursor:not-allowed;background:#e6edf6;color:#41536c;outline:none}
+#course .place:disabled .photo{filter:grayscale(.95);opacity:.68}
+#course .place.current{background:#ffdf49;color:#142651;outline:3px solid white;box-shadow:0 0 0 6px #1650c7}
+#course .town .place{white-space:nowrap}
+@media(max-width:550px){
+ #course .town .place{max-width:31%;white-space:normal;line-height:1.12}
+ #course .town .place:before{height:60%}
+ #course .postcards button{font-size:12px}
+}

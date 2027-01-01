@@ -119,7 +119,7 @@ function start(m,mode=1,assignment=false,mission=null){
    const n=mode===5?Math.floor(queue.length*m.size/limit):nextNumber(m)
    if(!queue.some(x=>x[1]===n)||limit>10)queue.push([m,n])
  }
- run(queue,mode,grade===-1?render:()=>lesson(m),assignment,'',mission)
+ run(queue,mode,()=>lesson(m),assignment,'',mission)
 }
 function daily(){
  calendar()
@@ -142,7 +142,6 @@ function run(queue,mode,back,assignment=false,title='',mission=null){
      if(mode===3)el(p,'p','Has arribat al far! La Foxi encén el llum del port.')
      for(const item of log.filter(x=>!x.ok))el(p,'p',item.solution,'box')
      if(assignment&&!preview)submit(p,m,score,total,started,log)
-     else if(grade===-1)button(p,'Torna al mapa',render)
      else{
        button(p,'Repàs',()=>start(m,4))
        button(p,'Torna',back,'gold')
@@ -402,12 +401,9 @@ function workshop(m){
  }
  button(p,'Practica',()=>start(m),'gold')
 }
-window.quart={mount,close,subject,familyShortcut}
+window.quart={mount,close,subject}
 mount()
-if(assigned&&(grade===3||grade===-1)&&(params.get('assignment')||preview)){
- atlas.hidden=true
- start(assigned,5,true)
-}
+if(assigned&&grade===3&&(params.get('assignment')||preview))start(assigned,5,true)
 else if(grade===3&&params.has('port'))subject(0)
 
 // Experiments que es poden repetir sense afectar la nota.
@@ -470,17 +466,3 @@ function sequence(box,steps){
    })
  })
 }
-
-// Les missions assignades es poden fer sense obrir la resta del curs.
-function familyShortcut(){
- atlas.querySelector('.familyTask')?.remove()
- const job=family()?.mission
- const m=modules.find(x=>x.id===job?.module)
- if(m&&!job.completed&&!available(3)){
-   button(atlas,'💌 Missió familiar · '+m.title,()=>{
-     atlas.hidden=true
-     start(m,4,false,job.id)
-   },'familyTask')
- }
-}
-familyShortcut()

@@ -24,6 +24,10 @@ function action(p,t,fn,c=''){
 const euros=n=>(n/100).toFixed(2).replace('.',',')+' €'
 const hh=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join('.')
 const random=n=>Math.floor(Math.random()*n)
+// Els índexs de places també identifiquen la il·lustració i les estrelles desades.
+const itinerary=[2,0,1,3,7,4,8,5,6]
+const pending=levels=>itinerary.find(i=>levels[i]<3)
+const unlocked=(levels,i)=>itinerary.slice(0,itinerary.indexOf(i)).every(id=>levels[id]===3)
 let view=0
 export function harbour(ctx){
  const {screen,s,render,openList}=ctx
@@ -34,29 +38,34 @@ export function harbour(ctx){
  const tabs=make(p,'div','','views')
  ;['Mapa','Targetes','Ruta'].forEach((t,i)=>action(tabs,t,()=>{view=i;harbour(ctx)},i===view?'gold':''))
  action(tabs,'12 mòduls →',openList,'catalogue')
- const next=levels.findIndex(v=>v<3)
+ const next=pending(levels)
  const total=levels.reduce((a,b)=>a+b,0)
  const board=make(p,'div','',['town','postcards','trail'][view])
  if(view===2)make(board,'h2','Ruta del capità Bernat · '+total+'/27 estrelles')
- places.forEach(([name,skill,guide,ids,x,y],i)=>{
+ itinerary.forEach((i,step)=>{
+   const [name,skill,guide,,x,y]=places[i]
+   const locked=!unlocked(levels,i)
    const b=action(board,'',()=>play(ctx,i),'place')
+   b.disabled=locked
+   if(locked)b.title='Completa '+places[itinerary[step-1]][0]+' per accedir-hi'
    b.style.setProperty('--x',x+'%')
    b.style.setProperty('--y',y+'%')
    b.style.setProperty('--col',i%3*50+'%')
    b.style.setProperty('--row',Math.floor(i/3)*50+'%')
    if(view)make(b,'span','','photo')
    const text=make(b,'span','','placeName')
-   make(text,'strong',(view===2?(i+1)+'. ':'')+name)
+   make(text,'strong',(locked?'🔒 ':'')+(step+1)+'. '+name)
    if(view)make(text,'small',skill)
    if(view===2)make(text,'small','Amb '+guide)
    if(view||levels[i])make(b,'span','★'.repeat(levels[i])+'☆'.repeat(3-levels[i]),'stars')
-   if(view===2&&next===i)b.classList.add('current')
+   if(next===i)b.classList.add('current')
  })
  const footer=make(p,'div','','portFoot')
- make(footer,'strong','⭐ '+total+'/27 · '+(next===-1?'Has completat el port!':'Tria un edifici'))
- action(footer,next===-1?'Torna a jugar':'Continua · '+places[next][0],()=>play(ctx,Math.max(0,next)),'gold')
+ make(footer,'strong','⭐ '+total+'/27 · '+(next===undefined?'Has completat el port!':'Guanya 3 estrelles per obrir el següent espai'))
+ action(footer,next===undefined?'Torna a jugar':(total?'Continua · ':'Comença · ')+places[next][0],()=>play(ctx,next??itinerary[0]),'gold')
 }
 function play(ctx,i){
+ if(!unlocked(ctx.s.port,i))return harbour(ctx)
  const {s,screen,lesson,modules,restriction,earn,save,family,record}=ctx
  const [name,skill,guide,ids]=places[i]
  const back=()=>harbour(ctx)
@@ -84,6 +93,14 @@ function play(ctx,i){
      if(newStar){s.port[i]++;save()}
      make(panel,'h2',newStar?'⭐ Has guanyat una estrella!':'Has completat els encàrrecs!')
      make(panel,'p','3 encàrrecs · +'+coins+' monedes · +30 XP')
+     if(newStar&&s.port[i]===3){
+       const next=pending(s.port)
+       if(next===undefined)make(panel,'h2','🏆 Has completat el port!')
+       else{
+         make(panel,'h2','🔓 Ja pots entrar a '+places[next][0]+'!')
+         action(panel,'Continua · '+places[next][0],()=>play(ctx,next),'gold')
+       }
+     }
      action(panel,s.port[i]<3?'Nivell següent':'Torna a jugar',()=>play(ctx,i),'gold')
      action(panel,'Torna al port',back)
      return
