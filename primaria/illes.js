@@ -218,6 +218,7 @@ function show(k,message=''){
    const icon=document.createElement('i')
    icon.style.backgroundPosition=(id%4)*100/3+'% '+Math.floor(id/4)*100/3+'%'
    b.prepend(icon)
+   return b
  }
  const line=t=>el(p,'p',t)
  const act=(t,f)=>button(p,t,f)
@@ -250,12 +251,44 @@ function show(k,message=''){
    line('L’oferta canvia cada setmana.')
  }
  if(k===2){
-   line('Casa de '+s.name+' · '+(s.decor||'🛏️')+' '+s.pet)
-   ;['🪑 Butaca','📚 Biblioteca','🌻 Flors','💡 Llum','🍳 Cuina','🛋️ Sala'].forEach((t,n)=>{
+   figure.classList.add('room')
+   // Mantén els identificadors de les compres anteriors. Tot es mostra per defecte.
+   const furniture=['🪑 Butaca','📚 Biblioteca','🌻 Flors','💡 Llum','🍳 Cuina','🛋️ Sala']
+   const hidden=s.storedFurniture??=[]
+   line('Casa de '+s.name)
+   p.querySelector('#notice').setAttribute('role','status')
+   furniture.forEach((t,n)=>{
      const cost=20*(n+1)
      const owned=s.rooms.includes(t)
-     goods(t.slice(3)+(owned?' ✓':' '+cost+' 🪙'),()=>owned?change(()=>s.decor=t,'Decoració triada'):buy(cost,()=>{s.rooms.push(t);s.decor=t}),8+n)
+     const placed=owned&&!hidden.includes(t)
+     const name=t.slice(3)
+     if(placed){
+       const piece=el(figure,'div','','piece item'+n)
+       piece.setAttribute('role','img')
+       piece.setAttribute('aria-label',name)
+       piece.style.backgroundPosition=n%3*50+'% '+Math.floor(n/3)*100+'%'
+     }
+     function toggle(){
+       if(!owned){
+         if(s.coins<cost)return show(k,'Et falten '+(cost-s.coins)+' monedes.')
+         s.coins-=cost
+         s.rooms.push(t)
+       }
+       s.storedFurniture=placed?[...hidden,t]:hidden.filter(item=>item!==t)
+       show(k,name+(placed?' · Al magatzem':owned?' · A casa':' · A casa! −'+cost+' 🪙'))
+       const card=world.querySelectorAll('.goods')[n]
+       card.focus({preventScroll:true})
+       const piece=world.querySelector('.item'+n)
+       if(piece){
+         piece.classList.add('arrived')
+         piece.scrollIntoView({block:'nearest'})
+       }
+     }
+     const card=goods(name,toggle,8+n)
+     el(card,'small',owned?(placed?'✓ Desa':'Posa'):'Compra · '+cost+' 🪙')
+     card.classList.toggle('placed',placed)
    })
+   el(p,'small','Pots desar i tornar a posar els mobles sense gastar monedes.','roomHelp')
  }
  if(k===3){
    line('Missions diàries · 30 🪙 cadascuna')

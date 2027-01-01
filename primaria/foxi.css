@@ -69,3 +69,20 @@ body:not(.choosing) .brand{font-size:0}
 .strip{font-size:13px;bottom:6px}
 nav #four button,nav details button{font-size:14px;padding:8px}
 }
+.art.room{background:url(casa.webp) center/cover;overflow:hidden}
+.room .strip{top:3%;bottom:auto;left:3%;font-size:14px}
+.piece{position:absolute;background:url(mobles.webp) no-repeat;background-size:300% 200%;aspect-ratio:1;filter:drop-shadow(0 5px 3px #50230077)}
+.item0{width:43%;left:-3%;bottom:6%;z-index:2}
+.item1{width:46%;left:-6%;bottom:36%}
+.item2{width:19%;left:28%;bottom:44%}
+.item3{width:23%;right:27%;bottom:43%}
+.item4{width:37%;right:-2%;bottom:33%}
+.item5{width:44%;right:-2%;bottom:0;z-index:2}
+.roomHelp,.goods small{display:block;color:#435781;font-weight:600}
+.roomHelp{margin:18px auto 0;font-size:14px}
+.goods.placed{border-color:#148956;background:#edfff3;color:#0c6441}
+.goods:hover small{color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .arrived{animation:place .42s ease-out}
+ @keyframes place{from{transform:translateY(-15%) scale(.6)}70%{transform:scale(1.09)}}
+}
