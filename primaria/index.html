@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ca">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primària · FocusQuiz</title>
+<script defer src="/assets/analytics.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff7ff;color:#102456;font: bold 16px system-ui}
+nav,main{width:min(100%,145vh,1500px);margin:auto}
+nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;flex-wrap:wrap}
+a,button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #ccdef8;border-radius:20px;padding:7px 16px;text-decoration:none}
+[aria-current],a:hover,button:hover{background:#2452df;color:white}
+main{position:relative}
+img{display:block;width:100%}
+.map{position:relative}
+.hot{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;height:10%;width:17%;padding:0}
+.hot:hover,.hot:focus-visible{background:#fff2;outline:3px solid gold}
+dialog{border:none;border-radius:24px;color:inherit;width:min(92%,420px);text-align:center;padding:28px}
+dialog::backdrop{background:#08183a99}
+dialog button{margin:5px}
+footer{text-align:center;font-size:13px;padding:8px}
+@media(max-width:700px){nav a{padding:7px 10px}main{overflow:auto}.map{min-width:740px}}
+</style>
+<nav aria-label="Cursos"><a href="/">← FocusQuiz</a></nav>
+<main><div class="map"><img alt=""></div></main>
+<footer>Vista prèvia · Els punts i les monedes són d’exemple.</footer>
+<dialog><h2></h2><p></p><section></section><form method="dialog"><button>Torna a l’illa</button></form></dialog>
+<script src="illes.js"></script>
+</html>
