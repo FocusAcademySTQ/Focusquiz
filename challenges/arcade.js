@@ -2,7 +2,8 @@
 'use strict'
 const $=s=>document.querySelector(s)
 const solo=new URLSearchParams(location.search).get('joc')==='zombie'
-const title=solo?'Supervivència zombi':'Batalla de castells'
+const magic=new URLSearchParams(location.search).get('joc')==='mags'
+const title=magic?'Duel de mags':solo?'Supervivència zombi':'Batalla de castells'
 document.title=title+' · FocusQuiz'
 document.body.classList.toggle('zombie',solo)
 $('h1').textContent=$('#setup h2').textContent=title
@@ -10,6 +11,13 @@ $('#teams').hidden=solo
 $('#rules').textContent=solo?'Defensa la cabana durant 10 onades. Cada encert dispara una fletxa. Guanya monedes per reforçar la defensa i la ballesta.':'Cada encert dispara una pedra. Amb 3 encerts seguits llances foc i guanyes un escut per al pròxim impacte. Guanya qui destrueixi el castell rival o conservi més vida en 2 minuts.'
 const setup=$('#setup'),message=$('#message'),hud=$('#hud'),hint=$('#hint')
 const ctx=$('canvas').getContext('2d')
+let paintMagic
+if(magic){
+  document.body.classList.add('mags')
+  $('#teams').hidden=true
+  $('#rules').textContent='Trieu un mag per equip. Cada encert llança un encanteri. Amb tres encerts seguits, atac doble i escut! Guanya qui conservi més vida en dos minuts.'
+  paintMagic=wizardArena(ctx.canvas,$('#setup form'))
+}
 const pads=[],colors=['#136aff','#ee193a']
 let running=false,players,cup,seconds,extra,shots,wave,lives,money,power,armor,enemies,remaining,spawn,correct,elapsed,level
 const rand=n=>Math.floor(Math.random()*n)
@@ -76,7 +84,7 @@ function key(i,k){
 function pad(i){
   const el=document.createElement('section')
   el.className='pad'+(i?' red':'')
-  el.innerHTML='<h2></h2><div class="question"></div><output></output><div class="keys"></div><button data-key="go">'+(solo?'Ataca':'Dispara')+'</button>'
+  el.innerHTML='<h2></h2><div class="question"></div><output></output><div class="keys"></div><button data-key="go">'+(magic?'Encanteri':solo?'Ataca':'Dispara')+'</button>'
   for(const k of '789456123−0⌫'){
     const b=document.createElement('button')
     b.dataset.key=b.textContent=k
@@ -145,10 +153,24 @@ function start(names){
   power=wave=1
   lives=5
   if(solo)startWave()
+  else if(magic)hint.textContent='Blau · Tecles superiors i Retorn. Vermell · Teclat numèric i Retorn.'
   else hint.textContent='Cada 3 encerts seguits, projectil de foc i escut.'
   running=true
 }
 function finishCastle(i){
+  if(magic){
+    running=false
+    const startTime=performance.now()
+    const fall=now=>{
+      const progress=Math.min(1,(now-startTime)/650)
+      paintMagic(players,[],elapsed,1-i,progress)
+      if(progress<1)requestAnimationFrame(fall)
+      else showWinner(i)
+    }
+    requestAnimationFrame(fall)
+  }else showWinner(i)
+}
+function showWinner(i){
   const score=players.map(p=>p.hp+'%').join(' – ')
   const done=!cup||cup.record(i?'red':'blue',score)
   popup((cup&&done?'Campió · ':'Guanya ')+players[i].name,score+(done?'':' · Següent duel · '+cup.pair.join(' contra ')),done?'Torna a jugar':'Següent duel',()=>done?setup.showModal():start(cup.pair))
@@ -159,7 +181,8 @@ function duel(dt){
   for(const s of shots){
     if(s.t<.84&&s.t+dt>=.84){
       const target=players[1-s.i]
-      target.hp=Math.max(0,target.hp-(target.shield?0:s.fire?25:10))
+      s.blocked=target.shield
+      target.hp=Math.max(0,target.hp-(target.shield?0:s.fire?(magic?20:25):10))
       target.shield=false
     }
   }
@@ -400,8 +423,15 @@ function draw(){
   }else{
     const bar=i=>'<b style="--color:'+colors[i]+';--hp:'+players[i].hp+'%">'+(players[i].shield?'🛡 ':'')+players[i].hp+'%</b>'
     html=bar(0)+(extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19))+bar(1)
-    players.forEach((p,i)=>catapult(i,p))
-    shots.forEach(boulder)
+    if(magic){
+      const clock=extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19)
+      html=paintMagic.bar(players[0],0)+'<div class="clock">⌛<br>'+clock+'</div>'+paintMagic.bar(players[1],1)
+      paintMagic(players,shots,elapsed)
+    }
+    else{
+      players.forEach((p,i)=>catapult(i,p))
+      shots.forEach(boulder)
+    }
   }
   if(html!==lastHud){hud.innerHTML=html;lastHud=html}
 }
