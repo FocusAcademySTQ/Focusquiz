@@ -133,7 +133,7 @@ function render(n=tab){
    link(empty,'Ves a 4t','/primaria/#4')
  }
  ;[summary,activity,learning,missions,reports,alerts,controls,settings][n](rows)
- add(main,'small','Seguiment local dels blocs de preguntes de 4t. S’exclouen proves del professorat, jocs i tallers. Els percentatges indiquen encerts al primer intent.')
+ add(main,'small','Seguiment local dels blocs de preguntes de 4t. S’exclouen proves del professorat, tallers i jocs fora del port. Els percentatges indiquen encerts al primer intent.')
 }
 function byModule(rows){
  return modules.map(m=>({m,items:rows.filter(r=>r.module===m.id)})).filter(a=>a.items.length).sort((a,b)=>a.items.filter(r=>r.ok).length/a.items.length-b.items.filter(r=>r.ok).length/b.items.length)
@@ -204,7 +204,7 @@ function activity(rows){
    add(b,'b',items.filter(r=>r.ok).length+'/'+items.length)
  }
  const panel=add(cols,'section')
- const items=groups.get(chosen),r=items[position]||items[0],m=mod(r.module),x=question(m,r.n)
+ const items=groups.get(chosen),r=items[position]||items[0],m=mod(r.module),x=r.port?{q:r.port.q,choices:[r.port.answer]}:question(m,r.n)
  add(panel,'h2',m.title)
  add(panel,'p',time(items)+' · '+items.reduce((a,v)=>a+v.hints,0)+' pistes')
  const picks=add(panel,'div','','row')
@@ -265,7 +265,7 @@ function alerts(rows){
 function controls(){
  const f=add(main,'form','','card')
  add(f,'h2','Pràctica de 4t en aquest navegador')
- add(f,'p','S’aplica entre preguntes dels blocs lliures. No limita els altres cursos, els jocs, els tallers ni les proves assignades per docents.')
+ add(f,'p','S’aplica entre preguntes dels blocs lliures i del port. No limita els altres cursos, els altres jocs, els tallers ni les proves assignades per docents.')
  const inputs=[['Des de les (hora)',data.from,23],['Fins a les (hora)',data.to,24],['Minuts al dia · 0 sense límit',data.limit,1440]].map(([t,v,max])=>{
    const e=field(f,t,'number',v);e.min=0;e.max=max;e.required=true;return e
  })
