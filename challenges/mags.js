@@ -10,7 +10,7 @@ function wizardArena(canvas,form){
     ['Bosc','#08795b','#84ff86','#cb824d']
   ]
   const choices=[0,1]
-  function sprite(g,id,step,cast,hurt=false){
+  function sprite(g,id,step,cast,hurt=false,broken=false){
     const [,cloth,light,skin]=roster[id]
     const ink='#100e29'
     const palette={x:ink,c:cloth,l:light,s:skin,w:'#fffde6',g:'#ffc452',b:['#643a87','#e96827','#432563','#243d49'][id]}
@@ -47,6 +47,7 @@ function wizardArena(canvas,form){
     g.fillStyle=ink;g.fillRect(10,y,6,3)
     g.fillStyle=cloth;g.fillRect(10,y+1,4,1)
     g.fillStyle=skin;g.fillRect(14,y+1,2,1)
+    if(broken)return
     g.fillStyle=palette.g
     for(let i=0;i<5;i++)g.fillRect(15+i,y-Math.floor(i/2),1,1)
     g.fillStyle=light;g.fillRect(18,y-3,3,3)
@@ -61,6 +62,7 @@ function wizardArena(canvas,form){
     roster.forEach(([name],id)=>{
       const label=document.createElement('label')
       label.innerHTML='<input type="radio" name="mage'+side+'"><span><canvas width="22" height="22"></canvas>'+name+'</span>'
+      label.lastChild.translate=false
       const radio=label.firstChild
       radio.checked=id===choices[side]
       radio.onchange=()=>choices[side]=id
@@ -176,8 +178,10 @@ function wizardArena(canvas,form){
       rect(x,y-3,1,3,'#fffbe6')
     }
     players.forEach((p,i)=>{
+      const age=t-p.misfire
+      const broken=age>=0&&age<.55
       const cast=shots.some(s=>s.i===i&&s.t<.4)
-      const hurt=shots.some(s=>s.i!==i&&s.t>=.84&&s.t<1.09&&!s.blocked)
+      const hurt=age<.25||shots.some(s=>s.i!==i&&s.t>=.84&&s.t<1.09&&!s.blocked)
       c.save()
       if(i){c.translate(180,0);c.scale(-1,1)}
       rect(12,99,39,3,'#15122d')
@@ -188,9 +192,32 @@ function wizardArena(canvas,form){
       c.translate(31+(hurt?-4:cast?2:0),100)
       if(i===loser)c.rotate(-fall*1.35)
       pixels.clearRect(0,0,22,22)
-      sprite(pixels,choices[i],Math.floor(t*3)%2,cast,hurt||i===loser)
+      sprite(pixels,choices[i],Math.floor(t*3)%2,cast,hurt||i===loser,broken)
       c.drawImage(actor,-17,-48,53,53)
       c.restore()
+      if(broken){
+        const x=i?121:59
+        const f=age/.55
+        const size=Math.round(14*Math.sin(Math.PI*Math.min(1,f*1.6)))
+        if(size){
+          orb(x,78,size,'#ff432599')
+          orb(x,78,Math.round(size*.72),'#ffb320')
+          orb(x,78,Math.round(size*.43),'#fffac9')
+        }
+        for(let j=0;j<20;j++){
+          const radius=3+(22+j%5*4)*f
+          rect(x+Math.cos(j*2.4)*radius,78+Math.sin(j*2.4)*radius+18*f*f,
+            j%4?2:4,2,['#ff531f','#ffd751','#fffad7','#883c24'][j%4])
+        }
+        c.save()
+        c.font='bold 8px monospace'
+        c.textAlign='center'
+        const y=Math.round(56-f*14)
+        rect(x-10,y-8,20,11,'#86142a')
+        c.fillStyle='#fff'
+        c.fillText('−5%',x,y)
+        c.restore()
+      }
     })
     for(const s of shots){
       const color=roster[choices[s.i]][2]
@@ -216,7 +243,7 @@ function wizardArena(canvas,form){
   }
   paint.bar=(p,i)=>{
     const gems=[0,1,2].map(n=>n<(p.streak&&p.streak%3===0?3:p.streak%3)?'◆':'◇').join('')
-    return `<div class="meter"><img alt="" src="${portraits[choices[i]]}"><div><b style="--color:${i?'#dd294b':'#276df1'};--hp:${p.hp}%">${p.hp}%</b><small>${roster[choices[i]][0]} · ${p.shield?'🛡':''}${gems}</small></div></div>`
+    return `<div class="meter"><img alt="" src="${portraits[choices[i]]}"><div><b style="--color:${i?'#dd294b':'#276df1'};--hp:${p.hp}%">${p.hp}%</b><small translate="no">${roster[choices[i]][0]} · ${p.shield?'🛡':''}${gems}</small></div></div>`
   }
   return paint
 }

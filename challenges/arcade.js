@@ -15,7 +15,7 @@ let paintMagic
 if(magic){
   document.body.classList.add('mags')
   $('#teams').hidden=true
-  $('#rules').textContent='Trieu un mag per equip. Cada encert llança un encanteri. Amb tres encerts seguits, atac doble i escut! Guanya qui conservi més vida en dos minuts.'
+  $('#rules').textContent='Trieu un mag per equip. Cada encert llança un encanteri. Tres encerts seguits donen atac doble i escut. Si falles, la vareta explota i perds un 5 % de vida, fins i tot amb escut. Guanya qui conservi més vida en dos minuts.'
   paintMagic=wizardArena(ctx.canvas,$('#setup form'))
 }
 const pads=[],colors=['#136aff','#ee193a']
@@ -51,7 +51,15 @@ function key(i,k){
       p.input=''
       const out=p.pad.querySelector('output')
       out.classList.add('wrong')
-      out.textContent='Torna-hi'
+      out.textContent=magic?'−5 %':'Torna-hi'
+      if(magic){
+        p.hp=Math.max(0,p.hp-5)
+        p.misfire=elapsed
+        if(!p.hp){
+          draw()
+          finishCastle(1-i)
+        }
+      }
       return
     }
     if(solo){
@@ -163,7 +171,7 @@ function finishCastle(i){
     const startTime=performance.now()
     const fall=now=>{
       const progress=Math.min(1,(now-startTime)/650)
-      paintMagic(players,[],elapsed,1-i,progress)
+      paintMagic(players,[],elapsed+progress*.65,1-i,progress)
       if(progress<1)requestAnimationFrame(fall)
       else showWinner(i)
     }
@@ -190,6 +198,7 @@ function duel(dt){
   const [a,b]=players
   if(!seconds||!a.hp||!b.hp){
     if(a.hp!==b.hp)return finishCastle(a.hp>b.hp?0:1)
+    if(magic&&!a.hp)a.hp=b.hp=5
     extra=true
     shots=[]
     question(a)
@@ -450,4 +459,19 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 setup.showModal()
+if(magic){
+  // A modal dialog makes controls outside it inaccessible.
+  document.addEventListener('DOMContentLoaded',()=>{
+    const toggle=$('#fq-language')
+    if(!toggle)return
+    const place=()=>{
+      const dialog=$('dialog[open]')
+      if(dialog)dialog.prepend(toggle)
+      else document.body.append(toggle)
+    }
+    const observer=new MutationObserver(place)
+    for(const dialog of [setup,message])observer.observe(dialog,{attributes:true,attributeFilter:['open']})
+    place()
+  })
+}
 requestAnimationFrame(frame)

@@ -119,3 +119,4 @@ body.mags{background:radial-gradient(ellipse at 50% 45%,#44326e,#15122e 70%,#090
  .mags footer{max-width:80%}
  .mags #setup select{font-size:14px}
 }
+.mags dialog #fq-language{position:static;width:max-content;margin:0 0 6px auto}
