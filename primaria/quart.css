@@ -30,3 +30,4 @@
 #course .sea{background:linear-gradient(110deg,#09336e,#1053b5 63%,#00849c);position:relative;isolation:isolate}
 #course .sea:after{content:'';position:absolute;inset:0 0 0 auto;width:230px;background:url(4.webp) 0% 99%/370% auto;mask-image:linear-gradient(90deg,transparent,#000 38%);z-index:-1}
 @media(max-width:680px){#course .sea:after{opacity:.23;width:165px}}
+#four small{width:100%;text-align:center;padding:5px}
