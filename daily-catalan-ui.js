@@ -17,6 +17,44 @@
   function solution(){assistance='solution';item.draftAssistance='solution';$('#support').hidden=false;$('#support').innerHTML=`<strong>Solució:</strong> ${exercise.answer}. ${exercise.explanation}`;item.solutionViewed=true;save();}
   function next(){session.index++;save();render();}
   function finish(){C.finishSession(state,session);save();$('#activity').hidden=true;$('#summary').hidden=false;const model=FocusDailySummary.build(state,session,C.CATALOG),nonConclusive=session.items.filter(entry=>entry.outcome==='non-conclusive').length;$('#summaryBody').innerHTML=FocusDailySummary.render(model)+(nonConclusive?`<p class="note">${nonConclusive} producció${nonConclusive===1?'':'ns'} ha quedat com a pràctica no concloent.</p>`:'');}
-  function start(){session=C.planSession(state);render();}
-  load();$('#coverage').innerHTML=`<div class="coverage"><strong>Àrees</strong><p>Ortografia · Gramàtica i morfologia · Sintaxi · Comprensió lectora · Expressió escrita · Vocabulari</p></div>`;$('#start').onclick=start;$('#answerForm').onsubmit=submit;$('#dontKnow').onclick=()=>{selected='';assistance='unknown';firstAnswer=firstAnswer??'';record(false,'unknown','unknown');Object.assign(item,{completed:true,correct:false,outcome:'unknown',assistance,answeredAt:new Date().toISOString()});save();next();};$('#hint').onclick=hint;$('#solution').onclick=solution;$('#next').onclick=next;
+  function start(){
+    session=C.planSession(state);
+    $('#intro').hidden=true;
+    render();
+  }
+  load();
+  const areas={
+    orthography:['À','Ortografia'],
+    morphology:['Aa','Gramàtica i morfologia'],
+    syntax:['S+V','Sintaxi'],
+    reading:['« »','Comprensió lectora'],
+    writing:['✎','Expressió escrita'],
+    vocabulary:['A–Z','Vocabulari']
+  };
+  for(const area of C.AREAS){
+    const [icon,label]=areas[area];
+    const details=document.createElement('details');
+    const summary=document.createElement('summary');
+    const symbol=document.createElement('b');
+    symbol.setAttribute('aria-hidden','true');
+    symbol.textContent=icon;
+    summary.append(symbol,label);
+    const list=document.createElement('ul');
+    for(const skill of Object.values(C.CATALOG).filter(s=>s.area===area&&s.coverage==='available')){
+      const li=document.createElement('li');
+      li.textContent=skill.title;
+      list.append(li);
+    }
+    details.append(summary,list);
+    $('#coverage').append(details);
+  }
+  const today=new Date().toISOString().slice(0,10);
+  const current=state.dailySessions.find(s=>s.day===today&&['completed','in-progress'].includes(s.status));
+  const done=current?.items.filter(i=>i.completed).length||0;
+  $('#start').textContent=current?.status==='completed'?'Veure el resum':current?'Reprèn la sessió':'Comença la sessió';
+  if(done){
+    $('#entry-progress').hidden=false;
+    $('#entry-progress').textContent=done+' / '+current.items.length+' activitats completades';
+  }
+  $('#start').onclick=start;$('#answerForm').onsubmit=submit;$('#dontKnow').onclick=()=>{selected='';assistance='unknown';firstAnswer=firstAnswer??'';record(false,'unknown','unknown');Object.assign(item,{completed:true,correct:false,outcome:'unknown',assistance,answeredAt:new Date().toISOString()});save();next();};$('#hint').onclick=hint;$('#solution').onclick=solution;$('#next').onclick=next;
 })();
