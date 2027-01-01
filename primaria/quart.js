@@ -4,7 +4,7 @@ import {modules,subjects} from './quart-data.js'
 import {question} from './quart-bank.js'
 const four=el(document.body,'div','')
 four.id='four'
-bar.after(four)
+document.querySelector('#subjects').append(four)
 const course=el(document.body,'article','')
 course.id='course'
 course.hidden=true
@@ -31,6 +31,7 @@ function mount(){
  }
 }
 function screen(title,subtitle,back){
+ closeMenus()
  window.speechSynthesis?.cancel()
  map.hidden=world.hidden=true
  course.hidden=false

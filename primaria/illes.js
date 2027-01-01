@@ -13,22 +13,38 @@ const points = [
 const nav = document.querySelector('nav')
 const map = document.querySelector('.map')
 const dialog = document.querySelector('dialog')
+const atlas=document.querySelector('#atlas')
+const islands=document.querySelector('#islands')
 grades.forEach((g,i)=>{
  const link = document.createElement('a')
  link.href = '#'+(i+1)
- link.textContent = g
+ link.style.setProperty('--pos',(i%3)*50+'% '+(i<3?0:100)+'%')
+ const label=el(link,'span','')
+ el(label,'b',g)
+ el(label,'strong',worlds[i])
  link.title = worlds[i]
- nav.append(link)
+ islands.append(link)
 })
 function render(){
  window.quart?.close()
- const i = /^[1-6]$/.test(location.hash.slice(1)) ? Number(location.hash.slice(1))-1 : 0
+ const i=grades.findIndex((_,n)=>location.hash==='#'+(n+1))
+ closeMenus()
+ window.scrollTo(0,0)
+ grade=i
+ atlas.hidden=i!==-1
+ document.body.classList.toggle('choosing',i===-1)
+ document.querySelector('#subjects').hidden=i!==3
+ document.querySelector('#maps').hidden=i===-1
+ foxMenu.hidden=i===-1
+ home.hidden=i===-1
+ if(i===-1){
+   world.hidden=map.hidden=true
+   dialog.close()
+   document.querySelector('footer').textContent=''
+   return
+ }
  dialog.close()
  document.querySelector("footer").textContent=""
- nav.querySelectorAll('a').forEach((a,n)=>{
-   if(n===i+1) a.setAttribute('aria-current','page')
-   else a.removeAttribute('aria-current')
- })
  const img = map.querySelector('img')
  img.src = (i+1)+'.webp'
  img.alt = grades[i]+' · '+worlds[i]
@@ -45,14 +61,28 @@ function render(){
  page=-1
  world.hidden=true
  map.hidden=false
- grade=i
  window.quart?.mount()
  refresh()
 }
 const world=document.querySelector('#world')
 const bar=document.createElement('div')
 bar.id='bar'
-nav.after(bar)
+const home=button(nav,'Illa',render)
+const lessonMenu=el(nav,'details','')
+lessonMenu.id='subjects'
+el(lessonMenu,'summary','Assignatures')
+const foxMenu=el(nav,'details','')
+el(foxMenu,'summary','🦊 Foxi')
+foxMenu.append(bar)
+function closeMenus(){
+ lessonMenu.open=foxMenu.open=false
+}
+nav.addEventListener('click',e=>{
+ if(e.target.closest('button,a'))closeMenus()
+ else if(e.target.closest('summary'))(foxMenu.contains(e.target)?lessonMenu:foxMenu).open=false
+})
+document.addEventListener('click',e=>{if(!nav.contains(e.target))closeMenus()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()})
 const spaces=['Perfil','Botiga','Casa','Missions','Jardí','Refugi','Cromos','Expedicions','Taller','Classe','Passaport']
 const icons=['🦊','🛍️','🏡','🎯','🌱','🐣','📖','⛵','⚙️','🌉','🗺️']
 const key='focusquiz.primaria.v1'
@@ -87,7 +117,9 @@ function refresh(){
  calendar()
  save()
  bar.replaceChildren()
- button(bar,'🏝️ Illa',render,page<0?'active':'')
+ home.textContent=grades[grade]+' · Illa'
+ home.hidden=page===-1
+ lessonMenu.hidden=grade!==3
  spaces.forEach((v,k)=>button(bar,icons[k]+' '+v,()=>show(k),page===k?'active':''))
  map.querySelector('.hud')?.remove()
  const h=el(map,'div','','hud')
@@ -161,7 +193,9 @@ function openActivity(i,j,done){
 const shop=[['🧢',120],['👒',150],['🎩',200],['🧣',90],['🎒',180],['🥾',160],['👑',250]]
 const cards=['🦌 Cérvol','🌊 Cascada','🏔️ Cim','🌸 Cirerer','🐦 Blauet','🍄 Bolet','🦋 Papallona','🌲 Bosc','🍂 Fulla','🦔 Eriçó','🌙 Lluna','🌳 Roure']
 function show(k,message=''){
+ closeMenus()
  window.quart?.close()
+ window.quart?.mount()
  if(page!==k) window.scrollTo(0,0)
  calendar()
  page=k
@@ -170,24 +204,19 @@ function show(k,message=''){
  world.replaceChildren()
  const scene=el(world,'div','','scene')
  scene.dataset.id=k
- const idx=k===10?7:k
- const pos=(idx%2?'99.5%':'0.5%')+' '+(idx<4?(idx<2?'1%':'99%'):['1%','50%','99%'][Math.floor((idx-4)/2)])
- const size=idx<4?'203%':'304%'
- scene.style.setProperty('--pos',pos)
- scene.style.setProperty('--size',size)
- scene.style.setProperty('--art',idx<4?'url(a.webp)':'url(b.webp)')
- scene.style.background='var(--art) var(--pos)/202% var(--size)'
- scene.style.setProperty('--mobile',['1% 23%','65% 23%','','100% 84%','1% 13%','65% 13%','1% 52%','','1% 91%'][k]||'0% 0%')
  const head=el(scene,'h1',icons[k]+' '+spaces[k])
  el(head,'span','🪙 '+s.coins)
- if(![2,7,9].includes(k))el(scene,'div',(s.wear||'🦊')+' '+s.name+' '+s.pet+' · Nivell '+(1+Math.floor(s.total/10)),'strip')
+ const figure=el(scene,'div','','art')
+ const idx=k<4?k:k-4
+ figure.style.setProperty('--pos',(idx%2?100:0)+'% '+Math.floor(idx/2)*(k<4?100:50)+'%')
+ if(k>=4)figure.classList.add('adventure')
+ if(k===10)figure.className='art passport'
+ el(figure,'div',(s.wear||'🦊')+' '+s.name+' '+s.pet+' · Nivell '+(1+Math.floor(s.total/10)),'strip')
  const p=el(scene,'div','','panel')
- function goods(t,fn,x,y){
+ function goods(t,fn,id){
    const b=button(p,t,fn,'goods')
-   if(!x)return
    const icon=document.createElement('i')
-   icon.style.setProperty('--x',(x-50)/1436*100+'%')
-   icon.style.setProperty('--y',(y-50)/924*100+'%')
+   icon.style.backgroundPosition=(id%4)*100/3+'% '+Math.floor(id/4)*100/3+'%'
    b.prepend(icon)
  }
  const line=t=>el(p,'p',t)
@@ -216,7 +245,7 @@ function show(k,message=''){
    shop.forEach(([item,price],n)=>{
      const cost=n===sale?Math.floor(price/2):price
      const owned=s.owned.includes(item)
-     goods(item+' '+(owned?s.wear===item?'Treu':'Posa':(n===sale?'Oferta! ':'')+cost+' 🪙'),()=>owned?change(()=>s.wear=s.wear===item?'':item,''):buy(cost,()=>{s.owned.push(item);s.wear=item}),[1190,1316,1440,1177,1273,1364,1461][n],n<3?208:348)
+     goods(['Gorra','Barret','Copalta','Bufanda','Motxilla','Botes','Corona'][n]+' · '+(owned?s.wear===item?'Treu':'Posa':(n===sale?'Oferta! ':'')+cost+' 🪙'),()=>owned?change(()=>s.wear=s.wear===item?'':item,''):buy(cost,()=>{s.owned.push(item);s.wear=item}),n)
    })
    line('L’oferta canvia cada setmana.')
  }
@@ -225,7 +254,7 @@ function show(k,message=''){
    ;['🪑 Butaca','📚 Biblioteca','🌻 Flors','💡 Llum','🍳 Cuina','🛋️ Sala'].forEach((t,n)=>{
      const cost=20*(n+1)
      const owned=s.rooms.includes(t)
-     goods(t+(owned?' ✓':' '+cost+' 🪙'),()=>owned?change(()=>s.decor=t,'Decoració triada'):buy(cost,()=>{s.rooms.push(t);s.decor=t}),[88,206,326,445][n],956)
+     goods(t.slice(3)+(owned?' ✓':' '+cost+' 🪙'),()=>owned?change(()=>s.decor=t,'Decoració triada'):buy(cost,()=>{s.rooms.push(t);s.decor=t}),8+n)
    })
  }
  if(k===3){
