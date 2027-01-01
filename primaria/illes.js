@@ -23,6 +23,7 @@ grades.forEach((g,i)=>{
 function render(){
  const i = /^[1-6]$/.test(location.hash.slice(1)) ? Number(location.hash.slice(1))-1 : 0
  dialog.close()
+ document.querySelector("footer").textContent=""
  nav.querySelectorAll('a').forEach((a,n)=>{
    if(n===i+1) a.setAttribute('aria-current','page')
    else a.removeAttribute('aria-current')
@@ -40,43 +41,255 @@ function render(){
    b.onclick=()=>openActivity(i,j)
    map.append(b)
  })
+ page=-1
+ world.hidden=true
+ map.hidden=false
+ grade=i
+ refresh()
 }
-function openActivity(i,j){
- const text=dialog.querySelector('p')
- const options=dialog.querySelector('section')
- options.replaceChildren()
- dialog.querySelector('h2').textContent=grades[i]+' · '+labels[j]
- dialog.showModal()
- if(j===6){
-   text.textContent='Soc la Foxi! Tria una assignatura al mapa o prem Comença per fer la missió.'
-   return
+const world=document.querySelector('#world')
+const bar=document.createElement('div')
+bar.id='bar'
+nav.after(bar)
+const spaces=['Perfil','Botiga','Casa','Missions','Jardí','Refugi','Cromos','Expedicions','Taller','Classe','Passaport']
+const icons=['🦊','🛍️','🏡','🎯','🌱','🐣','📖','⛵','⚙️','🌉','🗺️']
+const key='focusquiz.primaria.v1'
+let grade,page=-1,temporary=false
+const s={name:'Foxi',coins:0,total:0,fixes:0,streak:0,stamps:[],owned:[],wear:'',rooms:[],plants:[],water:0,pet:'',cards:[],route:0,built:0,secret:false,events:[],id:Math.random().toString(36).slice(2,10)}
+try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{temporary=true}
+function calendar(){
+ const d=new Date()
+ const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
+ const week=day-(d.getDay()+6)%7
+ if(s.last<day-1)s.streak=0
+ if(s.day!==day)Object.assign(s,{day,math:0,read:false,hits:0,chest:false})
+ if(s.week!==week)Object.assign(s,{week,count:0,team:{},bonus:false})
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{temporary=true}
+ document.querySelector('footer').textContent=temporary?'No es pot desar. Progrés temporal.':'El progrés es desa en aquest navegador.'
+}
+function el(parent,tag,value,cls=''){
+ const e=document.createElement(tag)
+ e.className=cls
+ e.textContent=value
+ parent.append(e)
+ return e
+}
+function button(parent,label,fn,cls=''){
+ const b=el(parent,'button',label,cls)
+ b.onclick=fn
+ return b
+}
+function refresh(){
+ calendar()
+ save()
+ bar.replaceChildren()
+ button(bar,'🏝️ Illa',render,page<0?'active':'')
+ spaces.forEach((v,k)=>button(bar,icons[k]+' '+v,()=>show(k),page===k?'active':''))
+ map.querySelector('.hud')?.remove()
+ const h=el(map,'div','','hud')
+ button(h,(s.wear||'🦊')+' '+s.name+' '+s.pet,()=>show(0))
+ el(h,'span',grades[grade]+' · '+worlds[grade])
+ button(h,'⭐ '+s.total+'  🪙 '+s.coins,()=>show(1))
+ map.classList.toggle('night',new Date().getHours()<7||new Date().getHours()>=21)
+}
+function earn(j,corrected){
+ calendar()
+ const before=s.coins
+ if(s.last!==s.day){
+   s.streak=s.last===s.day-1?s.streak+1:1
+   s.last=s.day
  }
- const a=3+i*5, b=i+2
- const questions=[
-   [i<2?a+' + '+b:a+' × '+b,String(i<2?a+b:a*b),String(a*b+1),String(a+b+2)],
-   ['Quin és el plural de «bolet»?','bolets','boletes','bolet'],
-   ['¿Cómo se escribe?','isla','hisla','ysla'],
-   ['Com es diu «guineu» en anglès?','fox','wolf','bear'],
-   ['Quin animal és un mamífer?','Dofí','Tauró','Sardina']
- ]
- const queue=j<5?[j]:j===5?[4,0,3]:[0,1,2,3,4]
+ s.total++
+ s.count++
+ if(corrected)s.fixes++
+ s.coins+=corrected?3:2
+ s.water++
+ if(s.total%10===0)s.coins+=20
+ if(s.count===30)s.coins+=150
+ if(j===0 && ++s.math===5)s.coins+=30
+ if(j===8&&!s.read){s.read=true;s.coins+=30}
+ if(++s.hits===3)s.coins+=30
+ if(!s.stamps.includes(grade))s.stamps.push(grade)
+ refresh()
+ return s.coins-before
+}
+function openActivity(i,j,done){
+ calendar()
+ if(j===6)return show(2)
+ const text=dialog.querySelector('p'),options=dialog.querySelector('section')
+ const queue=j===8?[8]:j===5?[4,0,3]:j===7?[0,1,2,3,4]:[j]
+ const length=queue.length
+ let gained=0
+ dialog.showModal()
+ dialog.querySelector('form button').textContent='Tanca'
  function next(){
    options.replaceChildren()
-   if(!queue.length){text.textContent='Molt bé! Has completat l’activitat.';return}
-   const [q,correct,...others]=questions[queue.shift()]
+   if(!queue.length){
+     text.textContent='Molt bé! +'+gained+' 🪙 · +'+length*10+' XP'
+     if(done)done()
+     if(page>=0)show(page)
+     button(options,'Continua',()=>dialog.close())
+     return
+   }
+   const subject=queue.shift()
+   dialog.querySelector('h2').textContent=grades[i]+' · '+(subject===8?'Lectura':labels[subject])+' · '+(length-queue.length)+'/'+length
+   const [q,right,...rest]=subject===8?
+    ['La Foxi va trobar una ampolla a la platja. Dins hi havia un mapa. El va seguir fins al far i hi va trobar un mussol adormit.\n\nOn dormia el mussol?','Al far','A la platja','A l’ampolla']:
+    exercise(subject,i,(subject===0?s.total:s.hits+Math.floor(s.total/5))+i)
    text.textContent=q
-   others.splice(Math.floor(Math.random()*3),0,correct)
-   others.forEach(answer=>{
-     const button=document.createElement('button')
-     button.textContent=answer
-     button.onclick=()=>{
-       if(answer===correct) next()
-       else {button.disabled=true;text.textContent=q+' · Torna-ho a provar!'}
-     }
-     options.append(button)
+   let missed=false
+   rest.splice(Math.floor(Math.random()*3),0,right)
+   rest.forEach(answer=>{
+     const b=button(options,answer,()=>{
+       if(answer!==right){
+         b.disabled=true
+         missed=true
+         text.textContent=q+'\nTorna-ho a provar!'
+       }else{
+         gained+=earn(subject,missed)
+         next()
+       }
+     })
    })
  }
  next()
+}
+const shop=[['🧢',120],['👒',150],['🎩',200],['🧣',90],['🎒',180],['🥾',160],['👑',250]]
+const cards=['🦌 Cérvol','🌊 Cascada','🏔️ Cim','🌸 Cirerer','🐦 Blauet','🍄 Bolet','🦋 Papallona','🌲 Bosc','🍂 Fulla','🦔 Eriçó','🌙 Lluna','🌳 Roure']
+function show(k,message=''){
+ if(page!==k) window.scrollTo(0,0)
+ calendar()
+ page=k
+ map.hidden=true
+ world.hidden=false
+ world.replaceChildren()
+ const scene=el(world,'div','','scene')
+ scene.dataset.id=k
+ const idx=k===10?7:k
+ const pos=(idx%2?'99.5%':'0.5%')+' '+(idx<4?(idx<2?'1%':'99%'):['1%','50%','99%'][Math.floor((idx-4)/2)])
+ const size=idx<4?'203%':'304%'
+ scene.style.setProperty('--pos',pos)
+ scene.style.setProperty('--size',size)
+ scene.style.setProperty('--art',idx<4?'url(a.webp)':'url(b.webp)')
+ scene.style.background='var(--art) var(--pos)/202% var(--size)'
+ scene.style.setProperty('--mobile',['1% 23%','65% 23%','','100% 84%','1% 13%','65% 13%','1% 52%','','1% 91%'][k]||'0% 0%')
+ const head=el(scene,'h1',icons[k]+' '+spaces[k])
+ el(head,'span','🪙 '+s.coins)
+ if(![2,7,9].includes(k))el(scene,'div',(s.wear||'🦊')+' '+s.name+' '+s.pet+' · Nivell '+(1+Math.floor(s.total/10)),'strip')
+ const p=el(scene,'div','','panel')
+ function goods(t,fn,x,y){
+   const b=button(p,t,fn,'goods')
+   if(!x)return
+   const icon=document.createElement('i')
+   icon.style.setProperty('--x',(x-50)/1436*100+'%')
+   icon.style.setProperty('--y',(y-50)/924*100+'%')
+   b.prepend(icon)
+ }
+ const line=t=>el(p,'p',t)
+ const act=(t,f)=>button(p,t,f)
+ const change=(fn,msg)=>{fn();show(k,msg)}
+ const meter=(v,max)=>{
+   const m=el(p,'progress','')
+   m.max=max;m.value=v;m.setAttribute('aria-label',v+' de '+max)
+ }
+ const buy=(price,fn)=>s.coins<price?show(k,'Et falten '+(price-s.coins)+' monedes. Practica a l’illa!'):change(()=>{s.coins-=price;fn()},'Fet!')
+ el(p,'div',message,'notice').id='notice'
+ if(k===0){
+   line('Nivell '+(1+Math.floor(s.total/10))+' · '+s.total*10+' XP')
+   meter(s.total%10,10)
+   line('🔥 '+s.streak+' dies seguits · '+s.fixes+' errors corregits')
+   const input=el(p,'input','')
+   input.value=s.name;input.maxLength=16;input.setAttribute('aria-label','Nom de la Foxi')
+   act('Desa el nom',()=>change(()=>s.name=input.value.trim()||'Foxi','Nom desat'))
+   line('Museu dels assoliments')
+   ;[[s.total,'Primer encert'],[s.fixes,'Ho he tornat a provar'],[s.stamps.length===6,'Sis illes'],[s.total>=50,'50 encerts']].forEach(([ok,t])=>el(p,'div',(ok?'🏅 ':'🔒 ')+t,'tile'))
+   act('Personalitza',()=>show(1))
+ }
+ if(k===1){
+   line('Tria un complement per al perfil')
+   const sale=Math.abs(s.week/7|0)%shop.length
+   shop.forEach(([item,price],n)=>{
+     const cost=n===sale?Math.floor(price/2):price
+     const owned=s.owned.includes(item)
+     goods(item+' '+(owned?s.wear===item?'Treu':'Posa':(n===sale?'Oferta! ':'')+cost+' 🪙'),()=>owned?change(()=>s.wear=s.wear===item?'':item,''):buy(cost,()=>{s.owned.push(item);s.wear=item}),[1190,1316,1440,1177,1273,1364,1461][n],n<3?208:348)
+   })
+   line('L’oferta canvia cada setmana.')
+ }
+ if(k===2){
+   line('Casa de '+s.name+' · '+(s.decor||'🛏️')+' '+s.pet)
+   ;['🪑 Butaca','📚 Biblioteca','🌻 Flors','💡 Llum','🍳 Cuina','🛋️ Sala'].forEach((t,n)=>{
+     const cost=20*(n+1)
+     const owned=s.rooms.includes(t)
+     goods(t+(owned?' ✓':' '+cost+' 🪙'),()=>owned?change(()=>s.decor=t,'Decoració triada'):buy(cost,()=>{s.rooms.push(t);s.decor=t}),[88,206,326,445][n],956)
+   })
+ }
+ if(k===3){
+   line('Missions diàries · 30 🪙 cadascuna')
+   ;[['Resol 5 operacions',s.math,5,0],['Llegeix un conte',+s.read,1,8],['Encerta 3 preguntes',s.hits,3,5]].forEach(([t,v,max,id])=>{
+     act(t+' · '+(v>=max?'✅':v+'/'+max),()=>openActivity(grade,id)).disabled=v>=max
+   })
+   act(s.chest?'Cofre obert':'🎁 Obre el cofre',()=>change(()=>{s.chest=true;s.coins+=25},'+25 monedes!')).disabled=s.chest||!s.read||s.math<5||s.hits<3
+   line('Repte setmanal · '+Math.min(s.count,30)+'/30 · 150 🪙')
+   meter(s.count,30)
+   act('Practica',()=>openActivity(grade,7))
+ }
+ if(k===4){
+   line('💧 '+s.water+' · Cada resposta resolta et dona aigua.')
+   line(s.plants.map(x=>x.growth<3?'🌱':x.type).join(' ')||'Planta la primera llavor')
+   ;['🌻','🪻','🌺'].forEach((type,n)=>act(type+' '+(5+n*2)+' 🪙',()=>buy(5+n*2,()=>s.plants.push({type,growth:0}))).disabled=s.plants.length>=9)
+   act('Rega · 1 💧',()=>change(()=>{s.water--;s.plants.forEach(x=>x.growth++)},'Les plantes creixen!')).disabled=!s.water||!s.plants.some(x=>x.growth<3)
+   act('Collita · 10 🪙 per flor',()=>change(()=>{s.coins+=10*s.plants.filter(x=>x.growth>=3).length;s.plants=s.plants.filter(x=>x.growth<3)},'Collita feta!')).disabled=!s.plants.some(x=>x.growth>=3)
+ }
+ if(k===5){
+   line('Cada cinc encerts s’obre un ou.')
+   ;['🐇','🦉','🐢'].forEach((v,n)=>act(s.total>=5*(n+1)?v+' Tria':'🥚 '+(5*(n+1))+' encerts',()=>change(()=>s.pet=v,'Ja t’acompanya!')).disabled=s.total<5*(n+1))
+   if(s.pet){
+     line(s.pet+' · '+['Petit','Jove','Adult'][Math.min(2,Math.floor((s.care||0)/3))])
+     act('Alimenta · 1 💧',()=>change(()=>{s.water--;s.care=(s.care||0)+1},'Gràcies!')).disabled=!s.water
+   }
+ }
+ if(k===6){
+   line(s.cards.length+'/12 · Un cromo cada tres encerts')
+   cards.forEach((t,n)=>el(p,'span',s.cards.includes(n)?t:'🔒 '+(n+1),'tile'))
+   act('Enganxa un cromo',()=>change(()=>s.cards.push(s.cards.length),'Cromo nou!')).disabled=s.cards.length>=Math.min(12,Math.floor(s.total/3))
+ }
+ if(k===7){
+   line('La ruta del tresor · '+s.route+'/5')
+   meter(s.route,5)
+   act(s.route===5?'🏆 Tresor trobat':'Salpa cap a '+['les roques','la cova','el volcà','la platja','l’illa del tresor'][s.route],()=>openActivity(grade,7,()=>{if(++s.route===5)s.coins+=100})).disabled=s.route===5
+ }
+ if(k===8){
+   line('Un engranatge cada dos encerts')
+   const parts=Math.floor(s.total/2)-s.built*4
+   line('⚙️ '+parts+' disponibles')
+   ;['🔭 Telescopi','🧭 Brúixola','🚀 Coet'].forEach((t,n)=>act(t+(s.built>n?' ✓':' · 4 ⚙️'),()=>change(()=>s.built++,'Invent construït!')).disabled=n!==s.built||parts<4)
+   if(s.built)act('🔭 Observa el cel',()=>change(()=>{if(!s.secret)s.coins+=40;s.secret=true},'Has descobert l’estrella de la Foxi!')).disabled=s.secret
+ }
+ if(k===9){
+   const sum=s.count+Object.values(s.team).reduce((a,b)=>a+b,0)
+   line('Pont setmanal · '+sum+'/100 encerts')
+   meter(sum,100)
+   line('Comparteix el teu codi amb el docent · '+s.id+'-'+s.week+'-'+s.count)
+   const input=el(p,'input','')
+   input.placeholder='Codi d’aportació'
+   act('Afegeix',()=>{
+     const [id,w,v]=input.value.trim().split('-')
+     if(!/^[a-z0-9]{8}$/.test(id)||id===s.id||Number(w)!==s.week||!/^\d{1,5}$/.test(v))return show(k,'Revisa el codi d’aquesta setmana.')
+     change(()=>s.team[id]=Math.max(s.team[id]||0,+v),'Aportació actualitzada')
+   })
+   act('Practica',()=>openActivity(grade,5))
+ }
+ if(k===10){
+   line('Passaport · '+s.stamps.length+'/6')
+   worlds.forEach((w,n)=>act((s.stamps.includes(n)?'✅ ':'')+w,()=>{location.hash=n+1;render()}))
+   const month=new Date().getMonth()
+   const event={3:'Sant Jordi',11:'Nadal',9:'Castanyada',5:'Estiu',6:'Estiu',7:'Estiu'}[month]||'Festa de les illes'
+   const stamp=event+new Date().getFullYear()
+   act(event+' · +50 🪙',()=>openActivity(grade,7,()=>{s.events.push(stamp);s.coins+=50})).disabled=s.events.includes(stamp)
+ }
+ refresh()
 }
 window.addEventListener('hashchange',render)
 render()
