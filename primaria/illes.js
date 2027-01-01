@@ -190,7 +190,6 @@ function openActivity(i,j,done){
  }
  next()
 }
-const shop=[['🧢',120],['👒',150],['🎩',200],['🧣',90],['🎒',180],['🥾',160],['👑',250]]
 const cards=['🦌 Cérvol','🌊 Cascada','🏔️ Cim','🌸 Cirerer','🐦 Blauet','🍄 Bolet','🦋 Papallona','🌲 Bosc','🍂 Fulla','🦔 Eriçó','🌙 Lluna','🌳 Roure']
 function show(k,message=''){
  closeMenus()
@@ -240,16 +239,7 @@ function show(k,message=''){
    ;[[s.total,'Primer encert'],[s.fixes,'Ho he tornat a provar'],[s.stamps.length===6,'Sis illes'],[s.total>=50,'50 encerts']].forEach(([ok,t])=>el(p,'div',(ok?'🏅 ':'🔒 ')+t,'tile'))
    act('Personalitza',()=>show(1))
  }
- if(k===1){
-   line('Tria un complement per al perfil')
-   const sale=Math.abs(s.week/7|0)%shop.length
-   shop.forEach(([item,price],n)=>{
-     const cost=n===sale?Math.floor(price/2):price
-     const owned=s.owned.includes(item)
-     goods(['Gorra','Barret','Copalta','Bufanda','Motxilla','Botes','Corona'][n]+' · '+(owned?s.wear===item?'Treu':'Posa':(n===sale?'Oferta! ':'')+cost+' 🪙'),()=>owned?change(()=>s.wear=s.wear===item?'':item,''):buy(cost,()=>{s.owned.push(item);s.wear=item}),n)
-   })
-   line('L’oferta canvia cada setmana.')
- }
+ if(k===0||k===1)wardrobe(k,figure,p)
  if(k===2){
    figure.classList.add('room')
    // Mantén els identificadors de les compres anteriors. Tot es mostra per defecte.
