@@ -1,3 +1,4 @@
+import {read as family,restriction,record} from '../families/store.js'
 import {modules,subjects} from './quart-data.js'
 import {question} from './quart-bank.js'
 const four=el(document.body,'div','')
@@ -19,7 +20,14 @@ function mount(){
  if(grade!==3)return
  subjects.forEach(([name,icon],i)=>button(four,icon+' '+name,()=>subject(i)))
  button(four,'☀️ Sessió diària',daily,'gold')
- button(four,'📊 Informe',report)
+ button(four,'📊 Informe',()=>report())
+ el(four,'a','Famílies').href='/families/'
+ const data=family()
+ if(data){
+   el(four,'small','La família pot veure les respostes, les pistes i el temps de pràctica de 4t.')
+   const job=data.mission,m=modules.find(x=>x.id===job?.module)
+   if(m&&!job.completed)button(four,'💌 Missió familiar · '+m.title,()=>start(m,4,false,job.id),'gold')
+ }
 }
 function screen(title,subtitle,back){
  window.speechSynthesis?.cancel()
@@ -98,7 +106,7 @@ function nextNumber(m){
  const span=Math.min(width,m.size-begin)
  return begin+(t.cursor++%span)
 }
-function start(m,mode=1,assignment=false){
+function start(m,mode=1,assignment=false,mission=null){
  const t=stat(m)
  const limit=assignment?Math.max(1,Math.min(m.size,Number(params.get('count'))||10)):10
  const queue=[]
@@ -107,7 +115,7 @@ function start(m,mode=1,assignment=false){
    const n=mode===5?Math.floor(queue.length*m.size/limit):nextNumber(m)
    if(!queue.some(x=>x[1]===n)||limit>10)queue.push([m,n])
  }
- run(queue,mode,()=>lesson(m),assignment)
+ run(queue,mode,()=>lesson(m),assignment,'',mission)
 }
 function daily(){
  calendar()
@@ -117,7 +125,8 @@ function daily(){
  errors.slice(0,2).forEach((m,i)=>queue[7+i]=[m,stat(m).missed[0]])
  run(queue,1,render,false,'Sessió diària')
 }
-function run(queue,mode,back,assignment=false,title=''){
+function run(queue,mode,back,assignment=false,title='',mission=null){
+ const session=crypto.randomUUID?.()||String(Date.now())
  const started=Date.now(),total=queue.length,m=queue[0][0]
  let index=0,score=0,reward=0
  const log=[]
@@ -133,6 +142,12 @@ function run(queue,mode,back,assignment=false,title=''){
        button(p,'Repàs',()=>start(m,4))
        button(p,'Torna',back,'gold')
      }
+     return
+   }
+   const blocked=!assignment&&restriction()
+   if(blocked){
+     const p=screen('Pausa',blocked,back)
+     el(p,'a','Famílies').href='/families/'
      return
    }
    const [unit,n]=queue[index],t=stat(unit),x=question(unit,n)
@@ -162,10 +177,25 @@ function run(queue,mode,back,assignment=false,title=''){
    const area=el(p,'div','')
    const status=el(p,'p','')
    status.setAttribute('role','status')
-   let wrong=false,locked=false
+   let wrong=false,locked=false,hints=0,stamp=Date.now(),ms=0
+   const attempts=[]
+   function clock(){
+     if(!p.isConnected||course.hidden||locked)return
+     if(!document.hidden)ms+=Math.min(1000,Date.now()-stamp)
+     stamp=Date.now()
+     setTimeout(clock,1000)
+   }
+   if(!assignment&&family())clock()
    function answer(value,b){
-     if(locked)return
+     if(locked||!p.isConnected)return
      const ok=value===x.choices[0]
+     if(!assignment&&family()){
+       attempts.push(String(value).slice(0,160))
+       const id=session+'-'+index
+       const row={id,session,position:index+1,at:Date.now(),module:unit.id,n,mode,hints,attempts,done:ok||mode===5,ms:ms+Math.min(1000,Date.now()-stamp),ok:ok&&!wrong,corrected:ok&&wrong}
+       const warning=record(row,mission)
+       if(warning)el(p,'small',warning)
+     }
      if(!ok&&mode!==5){
        wrong=true
        if(b)b.disabled=true
@@ -203,7 +233,7 @@ function run(queue,mode,back,assignment=false,title=''){
    }else shuffle([...x.choices]).forEach(c=>{
      const b=button(area,c,()=>answer(c,b),'answer')
    })
-   if(mode!==5)button(area,'💡 Pista',()=>status.textContent=x.hint)
+   if(mode!==5)button(area,'💡 Pista',()=>{hints++;status.textContent=x.hint})
  }
  step()
 }
