@@ -25,12 +25,67 @@ grades.forEach((g,i)=>{
  link.title = worlds[i]
  islands.append(link)
 })
+const goal=5
+const hint=el(atlas,'div','','journey')
+atlas.insertBefore(hint,islands)
+hint.setAttribute('role','status')
+const route=el(document.body,'div','','journey')
+nav.after(route)
+function currentIsland(){
+ return s.journey.findIndex(value=>value<goal)
+}
+function available(i){
+ return currentIsland()===-1||i<=currentIsland()
+}
+function journeyMap(requested){
+ const current=currentIsland()
+ hint.replaceChildren()
+ if(current===-1)el(hint,'strong','🏆 Has completat les sis illes! Pots tornar a qualsevol món.')
+ else{
+   const prefix=requested>=0?'🔒 Abans de continuar, completa ':''
+   el(hint,'strong',prefix+worlds[current]+' · '+s.journey[current]+'/'+goal+' activitats resoltes')
+   const go=el(hint,'a',current||s.journey[current]?'Continua →':'Comença →','gold')
+   go.href='#'+(current+1)
+ }
+ Array.from(islands.children).forEach((a,i)=>{
+   const locked=!available(i)
+   const complete=!locked&&s.journey[i]===goal
+   a.classList.toggle('locked',locked)
+   a.classList.toggle('ready',current===i)
+   a.setAttribute('aria-disabled',String(locked))
+   if(locked)a.removeAttribute('href')
+   else a.href='#'+(i+1)
+   a.title=locked?'Completa '+worlds[i-1]:worlds[i]
+   a.querySelector('b').textContent=grades[i]
+   a.querySelector('strong').textContent=(locked?'🔒 ':complete?'✓ ':'')+worlds[i]
+ })
+}
+function updateRoute(){
+ route.replaceChildren()
+ route.hidden=grade<0
+ if(route.hidden)return
+ const count=s.journey[grade]
+ if(count<goal){
+   el(route,'strong','⭐ '+count+'/'+goal+' · '+(grade===5?'Completa l’última illa':'Desbloqueja '+worlds[grade+1]))
+   const meter=el(route,'progress','')
+   meter.max=goal;meter.value=count;meter.setAttribute('aria-label','Activitats resoltes')
+ }else{
+   el(route,'strong',grade===5?'🏆 Has completat les sis illes!':'🎉 Illa completada!')
+   const go=el(route,'a',grade===5?'Torna al mapa':'Ves a '+worlds[grade+1]+' →','gold')
+   go.href=grade===5?'./':'#'+(grade+2)
+ }
+}
 function render(){
+ window.quart?.familyShortcut()
  window.quart?.close()
- const i=grades.findIndex((_,n)=>location.hash==='#'+(n+1))
+ const requested=grades.findIndex((_,n)=>location.hash==='#'+(n+1))
+ const i=available(requested)?requested:-1
+ if(i!==requested)history.replaceState(null,'',location.pathname+location.search)
+ journeyMap(requested)
  closeMenus()
  window.scrollTo(0,0)
  grade=i
+ updateRoute()
  atlas.hidden=i!==-1
  document.body.classList.toggle('choosing',i===-1)
  document.querySelector('#subjects').hidden=i!==3
@@ -89,6 +144,8 @@ const key='focusquiz.primaria.v1'
 let grade,page=-1,temporary=false
 const s={name:'Foxi',coins:0,total:0,fixes:0,streak:0,stamps:[],owned:[],wear:'',rooms:[],plants:[],water:0,pet:'',cards:[],route:0,built:0,secret:false,events:[],id:Math.random().toString(36).slice(2,10)}
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{temporary=true}
+// Els segells antics acrediten almenys un encert, sense recompte per curs.
+s.journey??=grades.map((_,i)=>s.stamps.includes(i)?1:0)
 function calendar(){
  const d=new Date()
  const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
@@ -116,6 +173,8 @@ function button(parent,label,fn,cls=''){
 function refresh(){
  calendar()
  save()
+ updateRoute()
+ if(grade<0)return
  bar.replaceChildren()
  home.textContent=grades[grade]+' · Illa'
  home.hidden=page===-1
@@ -145,7 +204,10 @@ function earn(j,corrected){
  if(j===0 && ++s.math===5)s.coins+=30
  if(j===8&&!s.read){s.read=true;s.coins+=30}
  if(++s.hits===3)s.coins+=30
- if(!s.stamps.includes(grade))s.stamps.push(grade)
+ if(grade>=0){
+   if(!s.stamps.includes(grade))s.stamps.push(grade)
+   s.journey[grade]=Math.min(goal,s.journey[grade]+1)
+ }
  refresh()
  return s.coins-before
 }
@@ -155,6 +217,7 @@ function openActivity(i,j,done){
  const text=dialog.querySelector('p'),options=dialog.querySelector('section')
  const queue=j===8?[8]:j===5?[4,0,3]:j===7?[0,1,2,3,4]:[j]
  const length=queue.length
+ const wasComplete=s.journey[i]===goal
  let gained=0
  dialog.showModal()
  dialog.querySelector('form button').textContent='Tanca'
@@ -164,6 +227,10 @@ function openActivity(i,j,done){
      text.textContent='Molt bé! +'+gained+' 🪙 · +'+length*10+' XP'
      if(done)done()
      if(page>=0)show(page)
+     if(!wasComplete&&s.journey[i]===goal){
+       el(options,'h3',i===5?'🏆 Has completat les sis illes!':'🎉 Has desbloquejat '+worlds[i+1]+'!')
+       button(options,i===5?'Torna al mapa':'Ves a la nova illa',()=>{dialog.close();location.hash=i===5?'':i+2},'gold')
+     }
      button(options,'Continua',()=>dialog.close())
      return
    }
@@ -337,8 +404,10 @@ function show(k,message=''){
    act('Practica',()=>openActivity(grade,5))
  }
  if(k===10){
-   line('Passaport · '+s.stamps.length+'/6')
-   worlds.forEach((w,n)=>act((s.stamps.includes(n)?'✅ ':'')+w,()=>{location.hash=n+1;render()}))
+   line('Illes completades · '+s.journey.filter(n=>n===goal).length+'/6')
+   worlds.forEach((w,n)=>{
+     act((available(n)?(s.journey[n]===goal?'✓ ':''):'🔒 ')+w+' · '+s.journey[n]+'/5',()=>{location.hash=n+1;render()}).disabled=!available(n)
+   })
    const month=new Date().getMonth()
    const event={3:'Sant Jordi',11:'Nadal',9:'Castanyada',5:'Estiu',6:'Estiu',7:'Estiu'}[month]||'Festa de les illes'
    const stamp=event+new Date().getFullYear()
