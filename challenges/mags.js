@@ -1,16 +1,75 @@
-// Low-resolution arena and sprites. Coordinates are in a 180 × 120 pixel grid.
+// Low-resolution arena and sprites. Coordinates are in a 360 × 240 pixel grid.
 function wizardArena(canvas,form){
   const c=canvas.getContext('2d')
-  canvas.width=180
-  canvas.height=120
+  canvas.width=360
+  canvas.height=240
   const roster=[
-    ['Brina','#3549df','#7afcff','#e8b288'],
-    ['Volcà','#c83143','#ffb43d','#a05a40'],
-    ['Lila','#892ebb','#ff94ef','#f7bc81'],
-    ['Bosc','#08795b','#84ff86','#cb824d']
+    ['Mag','#3549df','#7afcff','#e8b288'],
+    ['Bruixa','#892ebb','#ff94ef','#f7bc81'],
+    ['Drac','#cf3436','#ffab43'],
+    ['Griu','#cb8540','#ffedb9'],
+    ['Fènix','#f15419','#fff162'],
+    ['Cérvol','#a2cbff','#ffffff'],
+    ['Trol','#628444','#b3d668'],
+    ['Mussol','#b7a598','#ffffff']
   ]
-  const choices=[0,1]
+  const choices=[0,2]
+  function animal(g,id,step,cast,hurt){
+    const dark='#15142d',gold='#ffbc48',snow='#fff8dc'
+    const [,base,light]=roster[id]
+    const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+    function patch(x,y,w,h,col){
+      box(x-1,y,w+2,h,dark);box(x,y-1,w,h+2,dark)
+      box(x,y,w,h,col);box(x,y,w,1,light)
+    }
+    function wing(x,y,col){
+      for(let j=0;j<9;j++){
+        const top=y+Math.floor(j*j/12)+step*2
+        box(x+j,top-1,2,6+j%3,dark)
+        box(x+j,top,1,5+j%3,col)
+        box(x+j,top,1,1,light)
+      }
+    }
+    if(id===6){
+      patch(6,10,10,9,base)
+      for(const x of [3,16])patch(x,11+step,3,6,base)
+      patch(7,4+step,9,7,base)
+      box(6,4+step,9,2,'#494738');box(6,16,10,2,'#693922')
+      box(11,16,2,2,gold)
+      box(9,9+step,1,2,snow);box(15,9+step,1,2,snow)
+      box(9,7+step,2,1,dark)
+    }else if(id===7){
+      patch(6,9,10,9,base);patch(5,5+step,12,8,snow)
+      for(const x of [6,13]){
+        box(x,7+step,4,4,dark);box(x+1,8+step,2,2,gold)
+        box(x,4+step,2,2,base);box(x,17,3,2,gold)
+      }
+      box(11,10+step,1,2,gold)
+      box(5,13,3,4,'#88728a')
+      return
+    }else{
+      const bird=id===4
+      for(let k=0;k<8;k++)box(1+k,(bird?17:11)+Math.round(Math.sin(k*.6+step)*2),2,2,bird?gold:base)
+      if(!bird)for(const x of [6,9,13,15])box(x,14,2,6,base)
+      patch(6,12,9,4,base)
+      box(12,9,4,6,base)
+      if(id===5){
+        for(const x of [11,15]){
+          box(x,2,1,6,snow);box(x-2,4,3,1,snow);box(x-2,1,1,3,snow)
+        }
+      }else wing(3,bird?2:5,id===3?'#86553a':base)
+      const head=id===3?snow:base
+      patch(12,7+step,6,5,head)
+      box(12,5+step,2,3,id===2?gold:head)
+      box(17,10+step,4,2,id===3||bird?gold:head)
+      if(bird)box(14,4+step,2,3,gold)
+    }
+    box(14,8+step,2,2,dark)
+    if(!hurt)box(14,8+step,1,1,'white')
+    if(cast)box(19,9,3,3,light)
+  }
   function sprite(g,id,step,cast,hurt=false,broken=false){
+    if(id>=2)return animal(g,id,step,cast,hurt)
     const [,cloth,light,skin]=roster[id]
     const ink='#100e29'
     const palette={x:ink,c:cloth,l:light,s:skin,w:'#fffde6',g:'#ffc452',b:['#643a87','#e96827','#432563','#243d49'][id]}
@@ -62,7 +121,7 @@ function wizardArena(canvas,form){
     roster.forEach(([name],id)=>{
       const label=document.createElement('label')
       label.innerHTML='<input type="radio" name="mage'+side+'"><span><canvas width="22" height="22"></canvas>'+name+'</span>'
-      label.lastChild.translate=false
+
       const radio=label.firstChild
       radio.checked=id===choices[side]
       radio.onchange=()=>choices[side]=id
@@ -72,7 +131,7 @@ function wizardArena(canvas,form){
     pick.append(group)
   })
   const scene=document.createElement('label')
-  scene.innerHTML='Escenari<select><option>Torre lunar</option><option>Bosc encantat</option><option>Fortalesa de gel</option></select>'
+  scene.innerHTML='Escenari<select><option>El pati de l’acadèmia</option><option>El llac encantat</option><option>La sala dels duels</option></select>'
   scene.className='realm'
   pick.after(scene)
   const portraits=[...pick.querySelectorAll('fieldset:first-child canvas')].map(el=>el.toDataURL())
@@ -83,167 +142,136 @@ function wizardArena(canvas,form){
       rect(x-n,y+j,n*2+1,1,color)
     }
   }
-  const bg=document.createElement('canvas')
-  bg.width=180;bg.height=120
-  const sky=c.createLinearGradient(0,0,0,100)
-  sky.addColorStop(0,'#100e36');sky.addColorStop(.7,'#7046a8');sky.addColorStop(1,'#ffb888')
-  rect(0,0,180,120,sky)
-  for(let i=0;i<90;i++)rect(i*43%179,i*i*7%67,1,1,'#cfbafb')
-  orb(90,36,17,'#b592ff55');orb(90,36,13,'#fff0bf');orb(94,33,11,'#6643a0')
-  for(let i=0;i<2;i++){
-    c.save()
-    if(i){c.translate(180,0);c.scale(-1,1)}
-    for(let j=0;j<10;j++){
-      const x=j*10,y=30+(j*19%23)+j*4
-      rect(x,y,11,100,'#302658')
-      for(let k=0;k<12;k++)rect(x+5-Math.floor(k/2),y-12+k,k+1,1,'#211943')
-      for(let k=0;k<4;k++)rect(x+3,y+3+k*7,2,3,'#ffaf62')
-    }
-    for(const x of [3,55]){
-      rect(x,0,14,100,'#161432');rect(x+9,0,4,100,'#423461')
-      for(let y=0;y<100;y+=9)rect(x,y,14,1,'#0d112a')
-      for(let k=0;k<34;k++)rect(x+14,k,34-Math.floor(Math.sqrt(1156-(34-k)**2)),1,'#161432')
-      rect(x-3,85,20,10,'#29214b');rect(x-3,84,20,2,'#9070ac')
-      rect(x+3,27,8,25,'#993357');rect(x+4,27,1,25,'#ed9161')
-      orb(x+7,39,2,'#ffd678')
-    }
-    c.restore()
+  const landscapes=[]
+  function gradient(y,h,a,b){
+    const fill=c.createLinearGradient(0,y,0,y+h)
+    fill.addColorStop(0,a);fill.addColorStop(1,b)
+    rect(0,y,360,h,fill)
   }
-  for(let i=0;i<7;i++)for(let j=-1;j<12;j++){
-    const x=j*17+i%2*8
-    rect(x,95+i*4,17,4,'#161331');rect(x,95+i*4,16,3,(i+j)%3?'#443762':'#5c497b')
-    rect(x,95+i*4,16,1,'#9277a1')
+  function castle(x,y){
+    for(let i=0;i<8;i++){
+      const left=x+i*10,h=[13,21,32,17,24,44,22,28][i]
+      rect(left,y-h,11,h,'#10173d')
+      for(let k=0;k<13;k++)rect(left+Math.floor(k/2),y-h-k,13-2*Math.floor(k/2),1,'#10173d')
+      for(let k=0;k<h-7;k+=9)rect(left+4,y-h+4+k,2,4,'#ffce77')
+    }
   }
-  bg.getContext('2d').drawImage(canvas,0,0)
-
-  const landscapes=[bg]
-  for(let mode=1;mode<=2;mode++){
-    c.filter=mode===1?'hue-rotate(-100deg)':'hue-rotate(-42deg)'
-    c.drawImage(bg,0,0)
-    c.filter='none'
-    for(let i=0;i<2;i++){
-      c.save()
-      if(i){c.translate(180,0);c.scale(-1,1)}
-      if(mode===1){
-        for(let k=0;k<8;k++){
-          const x=k*12
-          rect(x,0,2,18+k%3*8,'#103441')
-          for(let j=0;j<5;j++)orb(x+j,5+j*5,2,j%2?'#347863':'#184845')
-          for(let j=0;j<3;j++)orb(x,j*6,11-j*2,['#102739','#10504c','#217059'][j])
-        }
-        for(let k=0;k<12;k++)orb(k*8,95,3+k%4,k%2?'#194449':'#277263')
-        for(const x of [6,14,52,80]){
-          rect(x,87,2,8,'#ffe5bf');orb(x,87,4,'#e16065')
-          rect(x-4,88,9,4,'#194449');rect(x,89,2,5,'#fff2c2');rect(x-2,85,2,1,'white')
-        }
-      }else{
-        for(let k=0;k<30;k++){
-          const x=k*3,h=7+(k*k*7)%23
-          rect(x,0,3,h,'#419dcc');rect(x,0,1,h+3,'#c7ffff')
-          rect(x,93+k%3,4,3,'#b8eeff')
-        }
-        for(const x of [1,8,66,74]){
-          const h=12+x%11
-          for(let j=0;j<h;j++){
-            const r=Math.floor(j/4)
-            rect(x-r,94-h+j,r+1,1,'#c9ffff');rect(x+1,94-h+j,r,1,'#4289df')
-          }
-        }
+  for(let mode=0;mode<3;mode++){
+    gradient(0,182,'#080e35',['#463f96','#3378ac','#fc907a'][mode])
+    for(let i=0;i<85;i++)rect(i*71%360,i*i*11%145,1,1,'#fffbdfac')
+    for(let r=38;r>13;r-=4)orb(190,60,r,'#adefff0a')
+    orb(190,60,13,'#fff6cb')
+    for(let j=0;j<3;j++){
+      for(let x=0;x<360;x++){
+        const y=142+j*13+Math.sin(x*.03+j)*9+Math.cos(x*.06)*4
+        rect(x,y,1,45,['#243775','#182956','#111843'][j])
       }
-      c.restore()
     }
-    const layer=bg.cloneNode()
+    castle(246,mode===1?138:164)
+    if(mode===0){
+      rect(0,173,360,3,'#817ab6')
+      for(let x=0;x<360;x+=12)rect(x,176,3,11,'#484778')
+      gradient(187,53,'#646197','#39365f')
+      for(let y=187;y<240;y+=8){
+        rect(0,y,360,1,'#292645')
+        for(let x=(y%16)*2;x<360;x+=32)rect(x,y,1,8,'#393354')
+      }
+    }else if(mode===1){
+      gradient(155,50,'#085783','#277fa1')
+      for(let i=0;i<90;i++)rect(i*71%360,155+i*17%47,12,1,'#7aeaff38')
+      gradient(202,38,'#61964d','#163e36')
+      for(let j=0;j<260;j++)rect(j*83%360,201+j*13%38,3,2,j%2?'#22513977':'#a0c65166')
+    }else{
+      for(let y=0;y<185;y+=10)for(let x=-(y%20);x<360;x+=24){
+        if([91,180,269].some(cx=>Math.abs(x+12-cx)<29&&y>=48+Math.abs(x+12-cx)&&y<161))continue
+        rect(x,y,24,10,'#38243d');rect(x,y,23,9,'#58394b')
+      }
+      for(const x of [22,338]){
+        rect(x-12,31,24,86,'#e1a34b');rect(x-11,31,22,85,'#84203a')
+        orb(x,86,6,'#ffd678');orb(x+2,84,5,'#84203a')
+      }
+      gradient(185,55,'#593246','#a45a44')
+      for(let y=185;y<240;y+=6)rect(0,y,360,1,'#41203288')
+    }
+    const layer=canvas.cloneNode()
     layer.getContext('2d').drawImage(canvas,0,0)
     landscapes.push(layer)
   }
-  const actor=bg.cloneNode()
+  const actor=document.createElement('canvas')
   actor.width=actor.height=22
   const pixels=actor.getContext('2d')
   c.imageSmoothingEnabled=false
-  function paint(players,shots,t,loser=-1,fall=0){
+  const colors=['#48cbff','#ff694f']
+  function flash(x,y,r,color){
+    orb(x,y,r*3,color+'22');orb(x,y,r*2,color+'44')
+    orb(x,y,r,color);orb(x,y,Math.ceil(r/2),'white')
+  }
+  function paint(players,spells,t,loser=-1,fall=0){
     const mode=scene.querySelector('select').selectedIndex
     c.drawImage(landscapes[mode],0,0)
-    for(let i=0;i<3;i++){
-      const x=(t*3+i*73)%220-35
-      rect(x,35+i*6,26,2,'#efeaff29');rect(x+8,33+i*6,12,2,'#efeaff29')
-    }
-    for(let j=0;j<44;j++)rect(j*37%180,mode===2?(j*29+t*12)%95:92-(j*29+t*6)%80,1,1,mode===2?'white':'#ffe49e')
-    for(const x of [10,62,118,170]){
-      const y=mode===0?62:54+Math.round(4*Math.sin(t*2+x))
-      rect(x-1,y,3,7,mode?'#ffebc1':'#713342')
-      rect(x-2,y,5,1,'#ffc177')
-      orb(x,y-3,9,'#ffb93422')
-      orb(x,y-3,3,'#f97436')
-      rect(x-1,y-6+Math.sin(14*t+x)*2,2,6,'#ffd64b')
-      rect(x,y-3,1,3,'#fffbe6')
+    const lane=x=>83+194*x
+    const y=191
+    if(mode===2){
+      for(let j=0;j<5;j++){
+        const x=55+j*62,h=44+Math.sin(j*3+t)*6
+        rect(x,h,3,9,'#ffe7a7');flash(x+1,h-2,3,'#ffad32')
+      }
+    }else{
+      for(let j=0;j<4;j++){
+        const x=(t*2+j*87)%415-54
+        rect(x,77+j*10,48,2,'#e2eeff26');rect(x+9,74+j*10,21,3,'#e2eeff26')
+      }
+      if(mode===1)for(let j=0;j<16;j++)rect(184+Math.sin(j+t)*7,156+j*3,11+j,1,'#fff8bdaf')
     }
     players.forEach((p,i)=>{
-      const age=t-p.misfire
-      const broken=age>=0&&age<.55
-      const cast=shots.some(s=>s.i===i&&s.t<.4)
-      const hurt=age<.25||shots.some(s=>s.i!==i&&s.t>=.84&&s.t<1.09&&!s.blocked)
+      const id=choices[i],age=t-p.misfire,broken=age<.55
+      const cast=p.casting>0||!!spells.beam
+      const hurt=p.hit>0||age<.25
       c.save()
-      if(i){c.translate(180,0);c.scale(-1,1)}
-      rect(12,99,39,3,'#15122d')
+      if(i){c.translate(360,0);c.scale(-1,1)}
+      rect(45,208,37,3,'#0e092890')
       if(p.shield){
-        orb(33,76,26,'#95faff55')
-        for(let y=-23;y<=23;y++)rect(33+Math.sqrt(676-y*y),76+y,2,1,'#9bffff')
+        orb(63,190,23,'#9bffff44')
+        for(let k=-22;k<=22;k++)rect(63+Math.sqrt(529-k*k),190+k,2,1,'#9bffff')
       }
-      c.translate(31+(hurt?-4:cast?2:0),100)
+      c.translate(63+(hurt?-4:cast?2:0),209)
       if(i===loser)c.rotate(-fall*1.35)
       pixels.clearRect(0,0,22,22)
-      sprite(pixels,choices[i],Math.floor(t*3)%2,cast,hurt||i===loser,broken)
-      c.drawImage(actor,-17,-48,53,53)
+      sprite(pixels,id,Math.floor(t*3)%2,cast,hurt||i===loser,broken)
+      c.drawImage(actor,-18,-40,44,44)
       c.restore()
       if(broken){
-        const x=i?121:59
-        const f=age/.55
-        const size=Math.round(14*Math.sin(Math.PI*Math.min(1,f*1.6)))
-        if(size){
-          orb(x,78,size,'#ff432599')
-          orb(x,78,Math.round(size*.72),'#ffb320')
-          orb(x,78,Math.round(size*.43),'#fffac9')
-        }
-        for(let j=0;j<20;j++){
-          const radius=3+(22+j%5*4)*f
-          rect(x+Math.cos(j*2.4)*radius,78+Math.sin(j*2.4)*radius+18*f*f,
-            j%4?2:4,2,['#ff531f','#ffd751','#fffad7','#883c24'][j%4])
-        }
-        c.save()
-        c.font='bold 8px monospace'
-        c.textAlign='center'
-        const y=Math.round(56-f*14)
-        rect(x-10,y-8,20,11,'#86142a')
-        c.fillStyle='#fff'
-        c.fillText('−5%',x,y)
-        c.restore()
+        const x=lane(i),f=age/.55
+        flash(x,y,Math.round(11*(1-f)),'#ff8b23')
+        for(let j=0;j<20;j++)rect(x+Math.cos(j*2.4)*f*35,y+Math.sin(j*2.4)*f*35+15*f*f,3,2,j%2?'#ffcd42':'#ff6234')
+        c.font='bold 10px monospace';c.textAlign='center'
+        rect(x-13,151-f*14,26,13,'#891030')
+        c.fillStyle='white';c.fillText('−5%',x,161-f*14)
       }
     })
-    for(const s of shots){
-      const color=roster[choices[s.i]][2]
-      const x=61+82*Math.min(1,s.t/.84)
-      c.save()
-      if(s.i){c.translate(180,0);c.scale(-1,1)}
-      if(s.t<.84){
-        for(let j=0;j<Math.min(39,x-59);j++){
-          const y=75+Math.sin(j*.55+t*23)*2
-          rect(x-j,y-3,2,7,color+'55')
-          rect(x-j,y-1,2,3,color)
-          rect(x-j,y,2,1,'white')
-          if(j%3===0)rect(x-j,75+Math.sin(j*3+t*14)*9,1,1,color)
-        }
-        orb(x,75,s.fire?14:9,color+'44')
-        orb(x,75,s.fire?8:5,color);orb(x,75,s.fire?5:3,'white')
-      }else for(let j=0;j<28;j++){
-        const d=(s.t-.84)*(s.fire?90:64)
-        rect((s.blocked?121:x)+Math.cos(j*2.4)*d,75+Math.sin(j*2.4)*d,2,2,j%2?color:'#fff')
+    for(const bolt of spells.bolts){
+      const x=lane(bolt.x),color=colors[bolt.dir>0?0:1]
+      for(let j=0;j<23;j++)rect(x-j*bolt.dir,y+Math.sin(j*.6+t*18)*j*.18,2,2,color)
+      flash(x,y,bolt.power===20?7:4,color)
+    }
+    if(spells.beam){
+      const center=lane(.5+spells.beam.lead/6)
+      for(let x=83;x<=277;x++){
+        const color=colors[x<center?0:1]
+        const h=y+Math.sin(x*.23+t*21)*3+Math.sin(x+t*13)
+        rect(x,h-6,1,13,color+'66');rect(x,h-3,1,7,color);rect(x,h,1,2,'white')
       }
-      c.restore()
+      flash(center,y,11,'#ffe082')
+    }
+    for(const s of spells.sparks){
+      const x=lane(s.x)
+      flash(x,y,Math.round(9*(1-s.age/.36)),'#ffb750')
+      for(let k=0;k<18;k++)rect(x+Math.cos(k*2.4)*s.age*85,y+Math.sin(k*2.4)*s.age*85,2,2,k%2?'white':'#fdbe5d')
     }
   }
   paint.bar=(p,i)=>{
     const gems=[0,1,2].map(n=>n<(p.streak&&p.streak%3===0?3:p.streak%3)?'◆':'◇').join('')
-    return `<div class="meter"><img alt="" src="${portraits[choices[i]]}"><div><b style="--color:${i?'#dd294b':'#276df1'};--hp:${p.hp}%">${p.hp}%</b><small translate="no">${roster[choices[i]][0]} · ${p.shield?'🛡':''}${gems}</small></div></div>`
+    return `<div class="meter"><img alt="" src="${portraits[choices[i]]}"><div><b style="--color:${i?'#dd294b':'#276df1'};--hp:${p.hp}%">${p.hp}%</b><small>${roster[choices[i]][0]} · ${p.shield?'🛡':''}${gems}</small></div></div>`
   }
   return paint
 }

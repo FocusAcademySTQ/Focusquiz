@@ -11,11 +11,14 @@ $('#teams').hidden=solo
 $('#rules').textContent=solo?'Defensa la cabana durant 10 onades. Cada encert dispara una fletxa. Guanya monedes per reforçar la defensa i la ballesta.':'Cada encert dispara una pedra. Amb 3 encerts seguits llances foc i guanyes un escut per al pròxim impacte. Guanya qui destrueixi el castell rival o conservi més vida en 2 minuts.'
 const setup=$('#setup'),message=$('#message'),hud=$('#hud'),hint=$('#hint')
 const ctx=$('canvas').getContext('2d')
-let paintMagic
+let paintMagic,spells
 if(magic){
   document.body.classList.add('mags')
   $('#teams').hidden=true
   $('#rules').textContent='Trieu un mag per equip. Cada encert llança un encanteri. Tres encerts seguits donen atac doble i escut. Si falles, la vareta explota i perds un 5 % de vida, fins i tot amb escut. Guanya qui conservi més vida en dos minuts.'
+  const guide=document.createElement('details')
+  guide.innerHTML='<summary>Com xoquen els encanteris?</summary><p>Dos atacs normals s’anul·len. Un especial travessa un atac normal amb mitja força. L’escut retorna el primer impacte a mitja potència. Dos especials consumeixen els escuts i uneixen els rajos. Qui agafi tres encerts d’avantatge treu 20 punts al rival.</p>'
+  $('#rules').after(guide)
   paintMagic=wizardArena(ctx.canvas,$('#setup form'))
 }
 const pads=[],colors=['#136aff','#ee193a']
@@ -73,10 +76,16 @@ function key(i,k){
       correct++
       p.streak++
       const fire=p.streak%3===0
-      if(fire)p.shield=true
-      shots.push({t:0,i,fire})
+      if(magic&&!extra){
+        spells.cast(i,fire)
+        if(!players[1-i].hp){draw();finishCastle(i);return}
+      }else if(!magic){
+        if(fire)p.shield=true
+        shots.push({t:0,i,fire})
+      }
       if(extra){
         players[1-i].hp=0
+        if(magic)draw()
         finishCastle(i)
         return
       }
@@ -154,6 +163,7 @@ function start(names){
     question(p)
     return p
   })
+  if(magic){spells=spellDuel(players);delete hint.dataset.instruction}
   seconds=120
   extra=false
   shots=[]
@@ -171,7 +181,7 @@ function finishCastle(i){
     const startTime=performance.now()
     const fall=now=>{
       const progress=Math.min(1,(now-startTime)/650)
-      paintMagic(players,[],elapsed+progress*.65,1-i,progress)
+      paintMagic(players,spells,elapsed+progress*.65,1-i,progress)
       if(progress<1)requestAnimationFrame(fall)
       else showWinner(i)
     }
@@ -186,6 +196,7 @@ function showWinner(i){
 }
 function duel(dt){
   seconds=Math.max(0,seconds-dt)
+  if(magic)spells.tick(dt)
   for(const s of shots){
     if(s.t<.84&&s.t+dt>=.84){
       const target=players[1-s.i]
@@ -198,7 +209,11 @@ function duel(dt){
   const [a,b]=players
   if(!seconds||!a.hp||!b.hp){
     if(a.hp!==b.hp)return finishCastle(a.hp>b.hp?0:1)
-    if(magic&&!a.hp)a.hp=b.hp=5
+    if(magic){
+      spells=spellDuel(players)
+      a.shield=b.shield=false
+      if(!a.hp)a.hp=b.hp=5
+    }
     extra=true
     shots=[]
     question(a)
@@ -433,9 +448,16 @@ function draw(){
     const bar=i=>'<b style="--color:'+colors[i]+';--hp:'+players[i].hp+'%">'+(players[i].shield?'🛡 ':'')+players[i].hp+'%</b>'
     html=bar(0)+(extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19))+bar(1)
     if(magic){
+      if(!extra){
+        const instruction=spells.beam?'Duel de força · Aconsegueix 3 encerts d’avantatge!':'Blau · Tecles superiors i Retorn. Vermell · Teclat numèric i Retorn.'
+        if(hint.dataset.instruction!==instruction){
+          hint.dataset.instruction=instruction
+          hint.textContent=instruction
+        }
+      }
       const clock=extra?'Desempat':new Date(Math.ceil(seconds)*1000).toISOString().slice(14,19)
       html=paintMagic.bar(players[0],0)+'<div class="clock">⌛<br>'+clock+'</div>'+paintMagic.bar(players[1],1)
-      paintMagic(players,shots,elapsed)
+      paintMagic(players,spells,elapsed)
     }
     else{
       players.forEach((p,i)=>catapult(i,p))

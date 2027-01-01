@@ -120,3 +120,25 @@ body.mags{background:radial-gradient(ellipse at 50% 45%,#44326e,#15122e 70%,#090
  .mags #setup select{font-size:14px}
 }
 .mags dialog #fq-language{position:static;width:max-content;margin:0 0 6px auto}
+.mags #setup{width:min(96%,820px)}
+.mags details{grid-column:1/-1}
+.mags summary{cursor:pointer;font-weight:700}
+.mags .pick fieldset{grid-template-columns:repeat(8,minmax(0,1fr))}
+.mags .pick span{background:#1c214a;color:#fff4ce;border-radius:4px;padding:3px 0}
+.mags .pick canvas{max-width:100%}
+.mags .pick input:checked+span{background:#103ba4;border-color:#ffc83b}
+.mags .pick fieldset+fieldset input:checked+span{background:#a01f35;border-color:#ffc83b}
+.mags .keys button{background:linear-gradient(#242a50,#101532);border:2px solid #bf8d44}
+.mags .pad{border:5px ridge #ffcf70;background:linear-gradient(90deg,#eac382,#fff1ce 9%,#fff5dc 50%,#fff1ce 91%,#eac382)}
+.mags .pad h2,.mags .pad button[data-key=go]{font-family:Georgia,serif;border:3px ridge #ffce68;border-radius:2px}
+.mags #scene{border-color:#ffce68}
+@media(min-width:851px){
+ .mags main{width:min(98%,177vh,1900px)}
+ .mags #game{grid-template-columns:1fr 3.45fr 1fr;gap:.7vw}
+ .mags .pad{padding-top:4%}
+ .mags .pad h2{margin:0}
+}
+@media(max-width:680px){
+ .mags .pick fieldset{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mags .pick canvas{width:39px}
+}
