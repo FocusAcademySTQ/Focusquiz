@@ -1,4 +1,6 @@
+import {modules as fourth,subjects as courses} from "../primaria/quart-data.js";
 export const CATEGORY_LABELS = {
+  primaria: "4t de Primària",
   math: 'Matemàtiques',
   cat: 'Llengua catalana',
   ang: 'Llengua anglesa',
@@ -8,6 +10,7 @@ export const CATEGORY_LABELS = {
 };
 
 export const MODULES = [
+  ...fourth.map(m=>({id:m.id,name:"4t · "+courses[m.subject][0]+" · "+m.title,category:"primaria",desc:m.tip,usesLevels:false})),
   { id: 'arith', name: 'Aritmètica', desc: 'Sumes, restes, multiplicacions i divisions.', category: 'math' },
   { id: 'frac', name: 'Fraccions', desc: 'Identificar (imatge), aritmètica i simplificar.', category: 'math' },
   { id: 'perc', name: 'Percentatges', desc: 'Calcula percentatges i descomptes.', category: 'math' },
