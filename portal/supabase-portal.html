@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <script defer src="/assets/analytics.js"></script>
+  <link rel="stylesheet" href="/assets/privacy.css">
+  <script defer src="/assets/privacy.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Gestiona les classes, les proves i els resultats de FocusQuiz des del portal docent." />
   <title>FocusQuiz · Portal docent</title>
@@ -117,8 +119,8 @@
         </p>
         <form id="signupForm" class="portal-form portal-form--two" autocomplete="on">
           <label>
-            <span class="portal-field-label">Nom i cognoms</span>
-            <input class="input" name="full_name" type="text" required placeholder="Nom complet" autocomplete="name" />
+            <span class="portal-field-label">Àlies docent</span>
+            <input class="input" name="full_name" type="text" required placeholder="Àlies docent" autocomplete="off" maxlength="48" />
           </label>
           <label>
             <span class="portal-field-label">Correu professional</span>
@@ -128,6 +130,8 @@
             <span class="portal-field-label">Contrasenya</span>
             <input class="input" name="signup_password" type="password" minlength="6" required placeholder="Almenys 6 caràcters" autocomplete="new-password" />
           </label>
+          <label><input type="checkbox" required> Soc docent, tinc autorització del centre i accepto les <a href="/legal.html#condicions" target="_blank" rel="noopener">condicions d’ús</a>.</label>
+          <p>Utilitza àlies per a l’alumnat. <a href="/legal.html" target="_blank" rel="noopener">Privacitat</a></p>
           <div class="portal-actions" style="margin-top:0.5rem;">
             <button class="btn-secondary" type="submit">Crear compte docent</button>
           </div>
@@ -157,7 +161,7 @@
             </label>
             <label class="portal-form--stack">
               <span class="portal-field-label">Alumnes (un per línia)</span>
-              <textarea class="input" name="student_list" rows="5" placeholder="Nom alumne 1&#10;Nom alumne 2&#10;..."></textarea>
+              <textarea class="input" name="student_list" rows="5" placeholder="Àlies alumne 1&#10;Àlies alumne 2&#10;..."></textarea>
             </label>
             <div class="portal-actions">
               <button class="btn-primary" type="submit">Crear classe</button>

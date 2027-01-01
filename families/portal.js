@@ -55,6 +55,7 @@ function reset(){
    alias.required=true;alias.maxLength=24
    consent=field(form,'Soc responsable de l’infant i accepto desar en aquest navegador fins a 2.000 preguntes dels darrers 90 dies, amb respostes, pistes i temps dels blocs de 4t. ','checkbox')
    consent.required=true
+   link(form,'Privacitat i dades familiars','/legal.html#familia')
  }
  const pin=field(form,existing?'PIN familiar':'Crea un PIN de 6 xifres','password')
  pin.inputMode='numeric';pin.pattern='[0-9]{6}';pin.required=true;pin.maxLength=6
